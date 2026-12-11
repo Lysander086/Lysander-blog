@@ -14,10 +14,12 @@ It runs in the browser. No install, no account.
    - **Standing only**: no equipment, no floor work
    - **Yoga mat**: floor moves
    - **Dumbbells**
-3. Pick a length (5, 10, 15 or 20 min) and an effort level.
+3. Pick a length (presets from 5 to 60 min, or type your own up to 180 min) and an effort level.
 4. Press **Generate routine**, then **Start**. Press Generate again to shuffle the moves.
 
-During each rest the figure previews the next move, the same way follow-along workout videos do.
+An **Up next** panel always names the next move, its cue and the rest before it, and a small second figure previews it while you work. During each rest the main figure switches to the next move, the same way follow-along workout videos do. That makes it easy to film your own follow-along video without guessing what comes next.
+
+Routines over 20 minutes are split into 10-move blocks with a one-minute water break between them.
 
 ## Why the routine beats laziness
 
