@@ -695,12 +695,19 @@ details summary{cursor:pointer;font-weight:650;font-size:15px}
       inset.w = iw - 2; inset.h = ih - 2; cam2.aspect = inset.w / inset.h; cam2.updateProjectionMatrix();
       $("insetbg").style.width = $("inset").style.width = iw + "px"; $("insetbg").style.height = $("inset").style.height = ih + "px";
     }
+    var tickN = 0;
+    function onScreen(){
+      /* plain geometry inside this frame; re-checked every few frames, so a wrong answer can never stick */
+      var r = stage.getBoundingClientRect(), vh = window.innerHeight || document.documentElement.clientHeight || 0;
+      return r.width > 0 && r.height > 0 && r.bottom > 0 && (!vh || r.top < vh);
+    }
     function frame(now){
       requestAnimationFrame(frame);
       var dt = Math.min(.1, (now - last) / 1000); last = now;
-      if (frozen || !visible || document.hidden) return;
+      if (frozen || document.hidden) return;
+      if ((++tickN & 7) === 0) visible = onScreen();
       if (playing) clock += dt;
-      draw();
+      if (visible) draw();
     }
 
     api.init = function(){
@@ -710,7 +717,7 @@ details summary{cursor:pointer;font-weight:650;font-size:15px}
         renderer = new T.WebGLRenderer({canvas:canvas,antialias:true,alpha:true});
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
-        scene = new T.Scene(); cam = new T.PerspectiveCamera(32, 1.5, .1, 40); cam2 = new T.PerspectiveCamera(36, 1.2, .1, 40);
+        scene = new T.Scene(); cam = new T.PerspectiveCamera(32, 1.5, .1, 40); cam2 = new T.PerspectiveCamera(30, 1.2, .1, 40);
         v1 = new T.Vector3(); v2 = new T.Vector3(); v3 = new T.Vector3(); v4 = new T.Vector3(); v5 = new T.Vector3(); q1 = new T.Quaternion(); UP = new T.Vector3(0, 1, 0);
         build(); paint(); size();
       } catch (e){ fail(); return; }
@@ -721,7 +728,6 @@ details summary{cursor:pointer;font-weight:650;font-size:15px}
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) api.setPlaying(false);
       }
       if (window.ResizeObserver) new ResizeObserver(function(){ size(); draw(); }).observe(stage); else window.addEventListener("resize", function(){ size(); draw(); });
-      if (window.IntersectionObserver) new IntersectionObserver(function(en){ visible = en[0].isIntersecting; }).observe(stage);
       var drag = null;
       canvas.addEventListener("pointerdown", function(e){ drag = {x:e.clientX,y:e.clientY,yaw:orbit.yaw,pit:orbit.pit}; try { canvas.setPointerCapture(e.pointerId); } catch (x){} });
       canvas.addEventListener("pointermove", function(e){ if (!drag) return; orbit.yaw = drag.yaw - (e.clientX - drag.x) * .5; orbit.pit = drag.pit + (e.clientY - drag.y) * .3; $("demohint").style.display = "none"; if (!playing || frozen) draw(); });
@@ -737,16 +743,17 @@ details summary{cursor:pointer;font-weight:650;font-size:15px}
       if (!key || !EX[key]) key = "idle";
       if (key === curKey) return;
       curKey = key; cur = compile(key); clock = 0; view = cur.view; orbit.yaw = orbit.pit = 0;
-      if (!playing || frozen) { clock = cur.keys.length > 1 ? cur.keys[1].t0 + cur.keys[1].t : 0; draw(); }
+      if (!playing || frozen) clock = cur.keys.length > 1 ? cur.keys[1].t0 + cur.keys[1].t : 0;
+      draw();
     };
     api.showNext = function(key, name){
       var k = api.ok && key && EX[key] ? key : null, lab = k ? "NEXT · " + String(name || EX[k].n).toUpperCase() : "";
       if (k === nxtKey && lab === nxtLab) return;
       nxtKey = k; nxtLab = lab; nxt = k ? compile(k) : null;
       $("insetbg").hidden = $("inset").hidden = !nxt; $("insettag").textContent = lab;
-      if (api.ok && (!playing || frozen)) draw();
+      if (api.ok) draw();
     };
-    api.setKind = function(k){ if (k === kind) return; kind = k; if (api.ok){ paint(); if (!playing || frozen) draw(); } };
+    api.setKind = function(k){ if (k === kind) return; kind = k; if (api.ok){ paint(); draw(); } };
     api.setPlaying = function(on){ playing = on; var b = $("demoplay"); b.textContent = on ? "❚❚" : "▶"; b.setAttribute("aria-label", on ? "Pause demo" : "Play demo"); };
     api.toggle = function(){ api.setPlaying(!playing); };
     /* test hooks */
@@ -970,7 +977,7 @@ details summary{cursor:pointer;font-weight:650;font-size:15px}
     timeout = setTimeout(function(){ refresh(); save(TEXT_KEY, $("src").value); }, 250);
   });
   $("go").onclick = toggle;
-  $("skip").onclick = function(){ goTo(idx + 1); };
+  $("skip").onclick = function(){ if (!finished) goTo(idx + 1); };
   $("prev").onclick = function(){ goTo(remain < (steps[idx] ? steps[idx].dur * 1000 - 2000 : 0) ? idx : idx - 1); };
   $("reset").onclick = reset;
   $("demoplay").onclick = function(){ Demo.toggle(); };
