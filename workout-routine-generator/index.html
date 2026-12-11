@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workout Routine Generator</title>
+<meta name="description" content="Free workout routine generator: pick standing only, yoga mat or dumbbells, get an anti-laziness routine, and follow a 3D exercise demo with an interval timer.">
+<meta name="claude:search" content="A workout routine generator with a follow-along timer and a 3D exercise demo. You pick what you have (standing only, yoga mat, dumbbells), a length and an effort level, and it writes an anti-laziness routine as plain text that you can edit. A 3D figure shows each move while the countdown runs. Similar to an interval timer or HIIT workout builder.">
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1b1d1f;--mute:#6b7075;--line:#e3e1da;--work:#1f8a5b;--rest:#2c6fd1;--ready:#c47d0e;--accent:#1b1d1f}
+@media (prefers-color-scheme:dark){:root{--bg:#121416;--card:#1b1e21;--ink:#eceae4;--mute:#9aa0a6;--line:#2c3034;--work:#4cc38a;--rest:#6aa4ff;--ready:#f0b44c;--accent:#eceae4}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1040px;margin:0 auto;padding:20px 16px 48px}
+header h1{margin:0;font-size:22px;letter-spacing:-.01em}
+header p{margin:2px 0 18px;color:var(--mute);font-size:14px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+</style>
+<div class="wrap">
+<header>
+  <h1>Workout Routine Generator</h1>
+  <p>Pick what you have, get a routine built to beat laziness, and follow the 3D demo with the timer.</p>
+</header>
+
+<div class="grid">
+
+<!-- TIMER + 3D DEMO -->
+<style>
+#timer{text-align:center;--c:var(--ready)}
+@media (min-width:761px) and (min-height:780px){#timer{position:sticky;top:12px}}
+#timer[data-kind="work"]{--c:var(--work)}
+#timer[data-kind="rest"]{--c:var(--rest)}
+#timer[data-kind="ready"]{--c:var(--ready)}
+#timer[data-kind="done"]{--c:var(--accent)}
+.stage{position:relative;height:clamp(240px,40vh,330px);margin:-18px -18px 14px;border-bottom:1px solid var(--line);border-radius:13px 13px 0 0;overflow:hidden;background:var(--bg)}
+.stage canvas{width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+.stage canvas:active{cursor:grabbing}
+.tag{position:absolute;left:12px;top:10px;max-width:calc(100% - 64px);padding:2px 10px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--c);font-size:12px;font-weight:700;letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dbtn{position:absolute;right:10px;top:8px;width:32px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:11px;line-height:1;padding:0}
+.hint{position:absolute;right:12px;bottom:8px;font-size:11px;color:var(--mute);pointer-events:none}
+.nodemo{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;color:var(--mute);font-size:13px}
+.nodemo[hidden]{display:none}
+.statebar{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
+.state{display:inline-block;padding:3px 12px;border-radius:99px;border:1.5px solid var(--c);color:var(--c);font-size:13px;font-weight:700;letter-spacing:.08em}
+.sec{font-size:13px;color:var(--mute)}
+.time{font-size:clamp(64px,10vw,96px);font-weight:700;font-variant-numeric:tabular-nums;line-height:1.05;margin:8px 0 2px;color:var(--c)}
+.ename{font-size:22px;font-weight:650;min-height:1.4em;text-transform:capitalize}
+.enote{color:var(--mute);font-size:14px;min-height:1.5em;margin-top:2px}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:12px 0 6px}
+.bar i{display:block;height:100%;width:0;background:var(--c);transition:width .1s linear}
+.bar.thin{height:4px;margin:6px 0}
+.meta{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+.next{margin-top:8px;font-size:14px;color:var(--mute)}
+.next b{color:var(--ink);font-weight:600;text-transform:capitalize}
+.ctrl{display:flex;gap:8px;justify-content:center;margin-top:14px}
+.ctrl button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 14px;min-width:48px}
+.ctrl button:hover,.dbtn:hover{border-color:var(--mute)}
+.ctrl .main{background:var(--c);color:var(--bg);border-color:var(--c);font-weight:700;padding:10px 28px;min-width:110px}
+button:focus-visible,textarea:focus-visible,.row:focus-visible{outline:2px solid var(--c,var(--rest));outline-offset:2px}
+.snd{display:inline-block;margin-top:12px;font-size:13px;color:var(--mute)}
+.snd input{vertical-align:-2px}
+</style>
+<section class="card" id="timer" data-kind="ready" aria-label="Timer and exercise demo">
+  <div class="stage" id="stage">
+    <canvas id="demo" aria-label="3D demo of the exercise"></canvas>
+    <div class="tag" id="demotag">DEMO</div>
+    <button class="dbtn" id="demoplay" title="Pause or play the demo" aria-label="Pause demo">❚❚</button>
+    <div class="hint" id="demohint">drag to rotate</div>
+    <div class="nodemo" id="nodemo" hidden>The 3D demo could not load here (it needs WebGL and an internet connection). The timer still works.</div>
+  </div>
+  <div class="statebar"><span class="state" id="state">READY</span><span class="sec" id="sec"></span></div>
+  <div class="time" id="time" aria-live="off">0:00</div>
+  <div class="ename" id="ename">Press Start</div>
+  <div class="enote" id="enote"></div>
+  <div class="bar"><i id="pbar"></i></div>
+  <div class="meta"><span id="stepinfo">Step 0 / 0</span><span id="elapsed">0:00 / 0:00</span></div>
+  <div class="bar thin"><i id="obar"></i></div>
+  <div class="next" id="next"></div>
+  <div class="ctrl">
+    <button id="prev" title="Previous step (←)" aria-label="Previous step">⏮</button>
+    <button id="go" class="main" title="Start / pause (Space)">Start</button>
+    <button id="skip" title="Skip step (→)" aria-label="Skip step">⏭</button>
+    <button id="reset" title="Reset" aria-label="Reset">↺</button>
+  </div>
+  <label class="snd"><input type="checkbox" id="sound" checked> Beeps (3-2-1 countdown, step change)</label>
+</section>
+
+<div class="col">
+<style>
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+h2{margin:0 0 8px;font-size:15px;letter-spacing:.02em}
+.lead{margin:-4px 0 12px;color:var(--mute);font-size:14px}
+.opt{display:flex;gap:10px;align-items:baseline;margin:8px 0}
+.opt .lab{flex:none;width:96px;font-size:13px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:5px 12px;font-size:14px}
+.chips button:hover{border-color:var(--mute)}
+.chips button[aria-pressed="true"]{background:var(--ink);color:var(--card);border-color:var(--ink);font-weight:600}
+.chips small{font-size:11px;opacity:.75;margin-left:4px;font-weight:400}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.tools button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:5px 10px;font-size:13px}
+.tools button:hover{border-color:var(--mute)}
+.tools .primary{background:var(--work);border-color:var(--work);color:var(--bg);font-weight:700;font-size:14px;padding:8px 16px}
+.tools .sum{margin-left:auto;color:var(--mute);font-size:13px}
+.tools .tip{color:var(--mute);font-size:12px}
+@media (max-width:460px){.opt{flex-direction:column;gap:4px}.opt .lab{width:auto}}
+</style>
+  <!-- GENERATOR -->
+  <section class="card" id="gen">
+    <h2>Build a routine</h2>
+    <p class="lead">Starts too easy to skip, ramps up, ends on a stretch.</p>
+    <div class="opt"><span class="lab">What you have</span>
+      <div class="chips" id="eq" role="group" aria-label="Equipment">
+        <button type="button" data-v="s" aria-pressed="true">Standing only</button>
+        <button type="button" data-v="m" aria-pressed="false">Yoga mat</button>
+        <button type="button" data-v="d" aria-pressed="false">Dumbbells</button>
+      </div>
+    </div>
+    <div class="opt"><span class="lab">Length</span>
+      <div class="chips" id="len" role="group" aria-label="Length">
+        <button type="button" data-v="5" aria-pressed="false">5 min</button>
+        <button type="button" data-v="10" aria-pressed="true">10 min</button>
+        <button type="button" data-v="15" aria-pressed="false">15 min</button>
+        <button type="button" data-v="20" aria-pressed="false">20 min</button>
+      </div>
+    </div>
+    <div class="opt"><span class="lab">Effort</span>
+      <div class="chips" id="eff" role="group" aria-label="Effort">
+        <button type="button" data-v="easy" aria-pressed="false">Easy<small>30s on · 30s off</small></button>
+        <button type="button" data-v="med" aria-pressed="true">Medium<small>40 · 20</small></button>
+        <button type="button" data-v="hard" aria-pressed="false">Hard<small>45 · 15</small></button>
+      </div>
+    </div>
+    <div class="tools">
+      <button id="gengo" class="primary" type="button">Generate routine</button>
+      <button id="undo" type="button" hidden>Undo</button>
+      <span class="tip" id="gentip">Press again to shuffle the moves.</span>
+    </div>
+  </section>
+
+<style>
+textarea{width:100%;min-height:230px;resize:vertical;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:12px;font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace}
+.warn{margin-top:8px;font-size:13px;color:var(--ready)}
+.warn:empty{display:none}
+.steps{list-style:none;margin:0;padding:0;max-height:340px;overflow:auto}
+.sech{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--mute);padding:10px 8px 3px;text-transform:uppercase}
+.row{display:flex;gap:10px;align-items:center;padding:6px 8px;border-radius:8px;cursor:pointer;font-size:14px}
+.row:hover{background:var(--bg)}
+.row.cur{background:var(--bg);outline:1.5px solid var(--mute)}
+.row.past{opacity:.45}
+.dot{width:8px;height:8px;border-radius:50%;flex:none}
+.dot.work{background:var(--work)}.dot.rest{background:var(--rest)}.dot.ready{background:var(--ready)}
+.row .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:capitalize}
+.row .d{color:var(--mute);font-variant-numeric:tabular-nums}
+.row .cube{font-size:10px;color:var(--mute);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+details summary{cursor:pointer;font-weight:650;font-size:15px}
+.guide{font-size:14px;margin-top:10px}
+.guide table{border-collapse:collapse;width:100%;margin:8px 0}
+.guide td{padding:5px 8px;border-top:1px solid var(--line);vertical-align:top}
+.guide td:first-child{font-family:ui-monospace,Menlo,monospace;font-size:13px;white-space:nowrap}
+.guide p{margin:6px 0;color:var(--mute)}
+.guide ol{margin:6px 0;padding-left:20px}
+.guide li{margin:3px 0}
+</style>
+  <!-- TEXT -->
+  <section class="card">
+    <h2>Your workout <span style="font-weight:400;color:var(--mute)">(edit freely)</span></h2>
+    <textarea id="src" spellcheck="false" aria-label="Workout text"></textarea>
+    <div class="tools">
+      <button id="clear" type="button">Clear</button>
+      <button id="copy" type="button">Copy text</button>
+      <span class="sum" id="sum"></span>
+    </div>
+    <div class="warn" id="warn"></div>
+  </section>
+
+  <section class="card">
+    <h2 id="seqtitle">Sequence</h2>
+    <ol class="steps" id="steps"></ol>
+  </section>
+
+  <section class="card">
+    <details open>
+      <summary>Why this routine beats laziness</summary>
+      <div class="guide">
+        <ol>
+          <li><b>Just start.</b> The first two moves are too easy to refuse. Starting is the hard part, so it is made trivial.</li>
+          <li><b>No gap to quit in.</b> The opening block has no rest, so you are warm before you can talk yourself out of it.</li>
+          <li><b>Short blocks, new move each time.</b> Nothing lasts long enough to get boring.</li>
+          <li><b>Hard part late and short.</b> By then you are already most of the way through.</li>
+          <li><b>End on a stretch.</b> Finishing on something pleasant makes tomorrow easier to start.</li>
+        </ol>
+        <p>On a really lazy day: Standing only, 5 min, Easy. Doing the small one counts.</p>
+      </div>
+    </details>
+  </section>
+
+  <section class="card">
+    <details>
+      <summary>How to write your own</summary>
+      <div class="guide">
+        <p>One exercise per line: <b>name</b> then <b>time</b>. Rests are added between exercises automatically.</p>
+        <table>
+          <tr><td>rest interval 20s</td><td>Default rest between exercises, from this line down. <code>rest interval 0</code> means no rest.</td></tr>
+          <tr><td>push up 1 min</td><td>An exercise. Time can be <code>40s</code>, <code>1 min</code>, <code>1:30</code>, <code>1 min 30 s</code>. A bare number means seconds.</td></tr>
+          <tr><td>plank 45s | hips level</td><td>Text after <code>|</code> is a cue, shown under the name while it runs.</td></tr>
+          <tr><td>rest 60s</td><td>A longer rest after the exercise above it, instead of the default.</td></tr>
+          <tr><td># Warm up</td><td>A section heading for the lines below it. Not timed.</td></tr>
+          <tr><td>rounds 3</td><td>Repeat the whole list 3 times.</td></tr>
+        </table>
+        <p>Moves the 3D figure knows are marked <span class="cube" style="font-size:10px;border:1px solid var(--line);border-radius:4px;padding:0 4px">3D</span> in the sequence. Any other name still gets a timer, just no demo.</p>
+        <p>A 5 second get-ready countdown runs first. Space starts and pauses, arrow keys skip.</p>
+      </div>
+    </details>
+  </section>
+</div>
+
+</div>
+<p class="foot">From the <a href="https://github.com/Lysander086/Lysander-blog/blob/main/2026/health/Workout%20Routine%20Generator.md">Lysander blog</a> · <a href="https://github.com/Lysander086/Lysander-blog/tree/gh-pages/workout-routine-generator">source</a> · 3D by three.js (MIT)</p>
+<style>.foot{margin:22px 0 0;text-align:center;font-size:13px;color:var(--mute)}.foot a{color:inherit}</style>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var GET_READY = 5, DEFAULT_REST = 20;
+  var OLD_SAMPLE_HEAD = "# Sample. Replace with your own.";
+
+  /* =====================================================================
+     EXERCISE LIBRARY
+     Pose fields (degrees / metres, figure faces +Z, its left is +X):
+     p root pos · r root [pitch,yaw,roll] · sp spine · ch chest [bend,twist,side] · hd head [nod,turn]
+     al/ar arm FK [flex,abduct,twist,elbow] · hl/hr hand IK targets · ep elbow pole (chest space)
+     fl/fr ankle IK targets · ll/lr leg FK [flex,abduct,knee] · fa foot pitch [L,R] · kp knee pole (root space)
+     ===================================================================== */
+  var DEF = {p:[0,.92,0],r:[0,0,0],sp:[0,0,0],ch:[0,0,0],hd:[0,0],al:[0,7,0,12],ar:[0,7,0,12],fl:[.1,.07,0],fr:[-.1,.07,0],fa:[0,0],kp:[.12,0,1],ep:[.5,-1,-.4],t:.5,h:0};
+  function M(k){ return {_m:k}; }
+  var HBH = [0,95,90,150];
+  var SQ = {fl:[.17,.07,0],fr:[-.17,.07,0],kp:[.3,0,1]};
+  var PL = {fl:[.09,.19,-.95],fr:[-.09,.19,-.95],fa:[78,78],hl:[.25,.045,.32],hr:[-.25,.045,.32],ep:[.75,-1,-.5],hd:[-22,0],kp:[0,0,1]};
+  var Q4 = {p:[0,.49,0],fl:[.1,.06,-.42],fr:[-.1,.06,-.42],fa:[180,180],hl:[.19,.045,.45],hr:[-.19,.045,.45],ep:[.2,-1,0],kp:[0,0,1]};
+  var marchA = {t:.3,fl:[.1,.40,.20],p:[0,.925,0],al:[-22,6,0,45],ar:[38,6,0,70]}, marchM = {t:.3,al:[5,6,0,35],ar:[5,6,0,35]};
+  var dbmA = {t:.34,fl:[.1,.36,.18],p:[0,.925,0]}, dbmM = {t:.34};
+  var lungeS = {t:.65,h:.1}, lungeA = {t:.75,h:.15,p:[0,.60,-.20],fl:[.1,.17,-.62],fa:[60,0],r:[4,0,0]};
+  var circ = [];
+  (function(){ for (var i = 0; i < 8; i++){ var th = i / 8 * Math.PI * 2, y = 1.38 + .17 * Math.sin(th), z = .17 * Math.cos(th); circ.push({t:.2,hl:[.69,y,z],hr:[-.69,y,z]}); } })();
+  var kneeS = {t:.5}, kneeA = {t:.5,h:.1,fl:[.03,.56,.20],sp:[22,28,0],ch:[10,14,0]};
+  var hkA = {t:.17,fl:[.1,.50,.20],p:[0,.93,0],al:[-25,6,0,80],ar:[45,6,0,95]}, hkM = {t:.17,al:[10,6,0,85],ar:[10,6,0,85]};
+  var bkA = {t:.17,fl:[.1,.52,-.27],fa:[60,0],al:[30,6,0,80],ar:[-15,6,0,75]}, bkM = {t:.17,al:[8,6,0,78],ar:[8,6,0,78]};
+  var twA = {t:.6,sp:[0,32,0],ch:[0,22,0],hd:[0,10]};
+  var sbA = {t:1.2,h:1.0,al:[0,172,0,8],ar:[0,4,0,8],sp:[0,0,12],ch:[0,0,14],p:[.03,.915,0]}, sbN = {t:1.0};
+  var bdN = {t:1.0,h:.2}, bdA = {t:1.0,h:.6,hr:[-.19,.585,.97],fl:[.1,.47,-.85],fa:[150,180]};
+  var bcA = {t:.7,h:.1,sp:[20,22,0],ch:[14,16,0],ll:[105,0,105],lr:[28,0,6],fa:[20,20]};
+  var clA = {t:.26,fl:[.09,.20,-.22],fa:[60,78]};
+  var boxG = {t:.22,h:.12}, boxJ = {t:.16,h:.06,al:[92,-6,0,4],sp:[0,-8,0]}, boxC = {t:.18,h:.06,ar:[92,-6,0,4],sp:[0,30,0],ch:[0,12,0]};
+
+  var EX = {
+    idle:{n:"",k:[{t:2},{t:2,p:[0,.925,0],ch:[-3,0,0]}]},
+    /* ---- standing, no equipment ---- */
+    march:{n:"march in place",a:["marching","march","walk in place"],eq:"s",tag:"cardio",cue:"easy pace, swing your arms",k:[marchA,marchM,M(marchA),marchM]},
+    armcircle:{n:"arm circles",a:["arm circle"],eq:"s",tag:"mob",cue:"big slow circles, shoulders down",ease:"lin",base:{ep:[0,-1,-.2]},k:circ},
+    jack:{n:"jumping jack",a:["star jump"],eq:"s",tag:"cardio",cue:"land soft, arms all the way up",hop:.07,k:[{t:.3,al:[0,8,0,10],ar:[0,8,0,10]},{t:.3,p:[0,.885,0],fl:[.36,.07,0],fr:[-.36,.07,0],al:[0,165,0,12],ar:[0,165,0,12]}]},
+    highknees:{n:"high knees",a:["high knee","run in place","running in place"],eq:"s",tag:"cardio",v:"q",cue:"knees to hip height, quick feet",hop:.035,k:[hkA,hkM,M(hkA),hkM]},
+    squat:{n:"squat",a:["air squat"],eq:"s",tag:"legs",v:"q",cue:"sit back, chest up, knees over toes",base:SQ,k:[{t:.8,h:.15,p:[0,.915,0],al:[5,8,0,12],ar:[5,8,0,12]},{t:1.0,h:.2,p:[0,.50,-.20],r:[32,0,0],sp:[4,0,0],hd:[-28,0],al:[122,0,0,8],ar:[122,0,0,8]}]},
+    lunge:{n:"reverse lunge",a:["lunge"],eq:"s",tag:"legs",v:"q",cue:"step back, both knees to 90°, swap sides",base:{al:[15,10,-30,95],ar:[15,10,-30,95]},k:[lungeS,lungeA,lungeS,M(lungeA)]},
+    kneeelbow:{n:"knee to elbow",a:["standing crunch","cross crunch","standing cross crunch"],eq:"s",tag:"core",cue:"opposite elbow to knee, twist from the waist",base:{al:HBH,ar:HBH},k:[kneeS,kneeA,kneeS,M(kneeA)]},
+    twist:{n:"torso twist",a:["standing twist","trunk twist"],eq:"s",tag:"core",cue:"hips forward, turn the ribs",base:{al:[0,80,0,150],ar:[0,80,0,150],p:[0,.90,0],fl:[.15,.07,0],fr:[-.15,.07,0]},k:[twA,M(twA)]},
+    calf:{n:"calf raise",a:["calf"],eq:"s",tag:"legs",cue:"up on your toes, pause, slow down",k:[{t:.6,h:.2},{t:.5,h:.4,p:[0,1.0,0],fl:[.1,.155,0],fr:[-.1,.155,0],fa:[38,38]}]},
+    box:{n:"shadow boxing",a:["boxing","jab cross","punch"],eq:"s",tag:"upper",v:"q",cue:"jab, cross, hands back to your chin",base:{r:[0,-28,0],p:[0,.885,0],fl:[.15,.07,.16],fr:[-.15,.07,-.18],al:[42,8,0,135],ar:[38,12,0,138],kp:[.2,0,1]},k:[boxG,boxJ,boxG,boxC]},
+    buttkick:{n:"butt kicks",a:["butt kick","heel kick"],eq:"s",tag:"cardio",v:"q",cue:"heels to glutes, stay light",hop:.03,k:[bkA,bkM,M(bkA),bkM]},
+    goodmorning:{n:"good morning",a:["hip hinge"],eq:"s",tag:"legs",v:"q",cue:"push hips back, flat back, stand tall",base:{al:HBH,ar:HBH,fl:[.14,.07,0],fr:[-.14,.07,0]},k:[{t:.9,h:.15,p:[0,.915,0]},{t:1.1,h:.2,p:[0,.875,-.17],r:[62,0,0],hd:[-30,0]}]},
+    sidebend:{n:"side reach",a:["side bend","side stretch"],eq:"s",tag:"mob",cue:"reach up and over, breathe out",k:[sbA,sbN,M(sbA),sbN]},
+    fold:{n:"forward fold",a:["toe touch","reach and fold"],eq:"s",tag:"mob",v:"q",cue:"reach tall, then hang loose",k:[{t:1.6,h:.8,p:[0,.925,0],al:[176,4,0,4],ar:[176,4,0,4],hd:[-18,0],sp:[-4,0,0]},{t:1.8,h:1.4,p:[0,.89,-.13],r:[78,0,0],sp:[26,0,0],ch:[14,0,0],hd:[8,0],al:[116,3,0,6],ar:[116,3,0,6]}]},
+    /* ---- yoga mat ---- */
+    catcow:{n:"cat cow",a:["cat camel"],eq:"m",tag:"mob",cue:"round up, then sink the belly, slow breath",base:Q4,k:[{t:1.5,h:.5,r:[55,0,0],sp:[7,0,0],ch:[35,0,0],hd:[40,0]},{t:1.5,h:.5,r:[95,0,0],sp:[-7,0,0],ch:[-20,0,0],hd:[-35,0]}]},
+    birddog:{n:"bird dog",a:[],eq:"m",tag:"core",cue:"opposite arm and leg long, hips square",base:{p:[0,.49,0],fl:[.1,.06,-.42],fr:[-.1,.06,-.42],fa:[180,180],hl:[.19,.045,.45],hr:[-.19,.045,.45],ep:[.2,-1,0],kp:[0,0,1],r:[75,0,0],ch:[15,0,0],hd:[-10,0]},k:[bdN,bdA,bdN,M(bdA)]},
+    bridge:{n:"glute bridge",a:["bridge","hip raise","hip thrust"],eq:"m",tag:"legs",cue:"squeeze glutes, ribs down, pause on top",base:{fl:[.1,.07,.48],fr:[-.1,.07,.48],hl:[.27,.05,.06],hr:[-.27,.05,.06],ep:[1,-.2,0]},k:[{t:.9,h:.3,p:[0,.125,0],r:[-89,0,0]},{t:.8,h:.7,p:[0,.40,-.085],r:[-126,0,0],hd:[34,0]}]},
+    situp:{n:"sit up",a:["situp","crunch"],eq:"m",tag:"core",cue:"curl up, feet stay down, lower slowly",base:{p:[0,.125,0],fl:[.1,.07,.55],fr:[-.1,.07,.55],al:HBH,ar:HBH,kp:[.05,0,1]},k:[{t:1.1,h:.2,r:[-88,0,0],hd:[8,0]},{t:1.0,h:.15,r:[-28,0,0],sp:[18,0,0],ch:[14,0,0]}]},
+    superman:{n:"superman",a:["back extension"],eq:"m",tag:"core",cue:"lift chest and legs, look at the floor",base:{p:[0,.125,0],r:[90,0,0],kp:[0,0,1],ep:[1,0,-.3]},k:[{t:.9,h:.4,fl:[.11,.07,-.855],fr:[-.11,.07,-.855],fa:[170,170],hl:[.22,.05,.985],hr:[-.22,.05,.985],hd:[-5,0]},{t:.8,h:.8,sp:[-12,0,0],ch:[-14,0,0],hd:[-16,0],fl:[.14,.27,-.81],fr:[-.14,.27,-.81],fa:[170,170],hl:[.25,.36,.93],hr:[-.25,.36,.93]}]},
+    legraise:{n:"leg raise",a:["leg lift"],eq:"m",tag:"core",cue:"low back pressed down, lower slowly",base:{p:[0,.125,0],r:[-90,0,0],al:[-8,14,0,6],ar:[-8,14,0,6]},k:[{t:1.3,h:.2,ll:[6,3,4],lr:[6,3,4],fa:[30,30]},{t:1.1,h:.3,ll:[90,3,4],lr:[90,3,4],fa:[30,30]}]},
+    plank:{n:"plank",a:[],eq:"m",tag:"core",cue:"straight line head to heels, breathe",base:PL,k:[{t:1.6,p:[0,.431,-.125],r:[73.7,0,0]},{t:1.6,p:[0,.438,-.125],r:[73.3,0,0]}]},
+    pushup:{n:"push up",a:["pushup","press up"],eq:"m",tag:"upper",cue:"chest low, body in one line, knees down if needed",base:PL,k:[{t:.8,h:.15,p:[0,.431,-.125],r:[73.7,0,0]},{t:.9,h:.1,p:[0,.177,-.09],r:[90.9,0,0]}]},
+    climber:{n:"mountain climber",a:["climber"],eq:"m",tag:"cardio",cue:"drive knees to chest, hips low",base:{fl:[.09,.19,-.95],fr:[-.09,.19,-.95],fa:[78,78],hl:[.25,.045,.32],hr:[-.25,.045,.32],ep:[.75,-1,-.5],hd:[-22,0],kp:[0,0,1],p:[0,.45,-.125],r:[72,0,0]},k:[clA,M(clA)]},
+    bicycle:{n:"bicycle crunch",a:["bicycle"],eq:"m",tag:"core",cue:"elbow to opposite knee, slow and controlled",base:{p:[0,.125,0],r:[-90,0,0],al:HBH,ar:HBH},k:[bcA,M(bcA)]},
+    childpose:{n:"child's pose",a:["child pose","childs pose"],eq:"m",tag:"mob",cue:"hips to heels, arms long, slow breaths",base:{p:[0,.25,-.10],r:[90,0,0],sp:[6,0,0],ch:[2,0,0],hd:[12,0],fl:[.1,.06,-.12],fr:[-.1,.06,-.12],fa:[180,180],kp:[.2,1,.2],hl:[.16,.045,.85],hr:[-.16,.045,.85],ep:[1,0,-.2]},k:[{t:2.2},{t:2.2,p:[0,.262,-.10],sp:[4,0,0]}]},
+    downdog:{n:"downward dog",a:["down dog"],eq:"m",tag:"mob",vv:"md",cue:"hips high, heels heavy, long spine",base:{p:[0,.80,-.15],r:[141,0,0],hd:[8,0],fl:[.1,.075,-.55],fr:[-.1,.075,-.55],fa:[8,8],hl:[.2,.045,.46],hr:[-.2,.045,.46],ep:[1,-.2,0],kp:[0,.86,-.59]},k:[{t:2},{t:2,p:[0,.815,-.16]}]},
+    /* ---- dumbbells ---- */
+    dbmarch:{n:"dumbbell march",a:["farmer march","farmer carry","farmer walk"],eq:"d",tag:"cardio",cue:"dumbbells at your sides, stand tall",db:{axis:"z"},base:{al:[0,8,0,8],ar:[0,8,0,8]},k:[dbmA,dbmM,M(dbmA),dbmM]},
+    curl:{n:"bicep curl",a:["biceps curl","hammer curl","curl"],eq:"d",tag:"upper",cue:"elbows pinned to your ribs, lower slowly",db:{axis:"x"},k:[{t:.9,h:.15,al:[0,6,0,8],ar:[0,6,0,8]},{t:.8,h:.2,al:[8,6,0,142],ar:[8,6,0,142]}]},
+    lateral:{n:"lateral raise",a:["side raise"],eq:"d",tag:"upper",cue:"lift to shoulder height, soft elbows",db:{axis:"z"},k:[{t:.9,h:.15,al:[0,8,0,14],ar:[0,8,0,14]},{t:.8,h:.25,al:[0,86,0,14],ar:[0,86,0,14]}]},
+    row:{n:"bent over row",a:["dumbbell row","row"],eq:"d",tag:"upper",v:"q",cue:"flat back, pull elbows to your hips",db:{axis:"z"},base:{p:[0,.86,-.15],r:[56,0,0],hd:[-28,0],fl:[.14,.07,0],fr:[-.14,.07,0]},k:[{t:.8,h:.15,al:[56,5,0,6],ar:[56,5,0,6]},{t:.7,h:.25,al:[-22,14,0,112],ar:[-22,14,0,112]}]},
+    deadlift:{n:"dumbbell deadlift",a:["romanian deadlift","deadlift","rdl"],eq:"d",tag:"legs",v:"q",cue:"hips back, dumbbells close to your legs",db:{axis:"x"},base:{fl:[.13,.07,0],fr:[-.13,.07,0]},k:[{t:.9,h:.15,p:[0,.915,0],al:[4,4,0,5],ar:[4,4,0,5]},{t:1.1,h:.2,p:[0,.85,-.18],r:[66,0,0],hd:[-32,0],al:[68,3,0,5],ar:[68,3,0,5]}]},
+    goblet:{n:"goblet squat",a:["goblet"],eq:"d",tag:"legs",v:"q",cue:"dumbbell at your chest, elbows inside knees",db:{axis:"y",one:true},base:{fl:[.17,.07,0],fr:[-.17,.07,0],kp:[.3,0,1],al:[28,6,-38,128],ar:[28,6,-38,128]},k:[{t:.8,h:.15,p:[0,.915,0]},{t:1.0,h:.2,p:[0,.50,-.20],r:[26,0,0],hd:[-22,0]}]},
+    tricep:{n:"triceps extension",a:["tricep extension","overhead extension"],eq:"d",tag:"upper",v:"q",cue:"elbows point up, only forearms move",db:{axis:"x",one:true},k:[{t:.8,h:.15,al:[176,-12,0,6],ar:[176,-12,0,6]},{t:.9,h:.2,al:[166,-8,0,128],ar:[166,-8,0,128]}]},
+    press:{n:"shoulder press",a:["overhead press","dumbbell press"],eq:"d",tag:"upper",cue:"ribs down, press straight up",db:{axis:"x"},k:[{t:.8,h:.15,al:[0,70,90,110],ar:[0,70,90,110]},{t:.8,h:.2,al:[0,172,90,8],ar:[0,172,90,8],p:[0,.925,0]}]},
+    dblunge:{n:"dumbbell lunge",a:["dumbbell reverse lunge"],eq:"d",tag:"legs",v:"q",cue:"dumbbells at your sides, step back, swap",db:{axis:"z"},base:{al:[0,8,0,8],ar:[0,8,0,8]},k:[lungeS,lungeA,lungeS,M(lungeA)]},
+    swing:{n:"dumbbell swing",a:["kettlebell swing"],eq:"d",tag:"cardio",v:"q",cue:"snap the hips, arms just guide it",db:{axis:"y",one:true},base:{fl:[.19,.07,0],fr:[-.19,.07,0],kp:[.3,0,1]},k:[{t:.55,h:.05,p:[0,.76,-.2],r:[52,0,0],hd:[-30,0],al:[32,-16,0,5],ar:[32,-16,0,5]},{t:.5,h:.12,p:[0,.905,0],al:[86,-20,0,5],ar:[86,-20,0,5]}]},
+    thruster:{n:"thruster",a:["squat press","squat to press"],eq:"d",tag:"legs",v:"q",cue:"squat, then drive up into a press",db:{axis:"x"},base:SQ,k:[{t:.9,h:.1,p:[0,.52,-.2],r:[28,0,0],hd:[-22,0],al:[0,62,90,118],ar:[0,62,90,118]},{t:.8,h:.2,p:[0,.92,0],al:[0,172,90,8],ar:[0,172,90,8]}]}
+  };
+
+  var POOL = {
+    s:{s:["march","armcircle","twist"],w:["jack","squat","twist","goodmorning","box","kneeelbow","calf"],p:["highknees","lunge","kneeelbow","buttkick","box","jack","squat"],c:["sidebend","fold"]},
+    m:{s:["catcow","birddog","bridge"],w:["bridge","situp","superman","birddog","legraise","plank"],p:["pushup","climber","bicycle","plank","legraise","situp"],c:["childpose","downdog"]},
+    d:{s:["dbmarch","curl"],w:["curl","deadlift","lateral","goblet","row","tricep","press"],p:["thruster","swing","press","dblunge","row","goblet"],c:[]}
+  };
+  var EQ_LABEL = {s:"standing only",m:"yoga mat",d:"dumbbells"};
+  var EFF = {easy:{w:30,r:30},med:{w:40,r:20},hard:{w:45,r:15}};
+
+  /* ---------- name -> demo lookup ---------- */
+  function words(s){ return s.toLowerCase().replace(/[^a-z ]+/g, " ").split(/\s+/).filter(Boolean).map(function(w){ return w.length > 3 && /s$/.test(w) && !/ss$/.test(w) ? w.slice(0, -1) : w; }); }
+  var ALIASES = [];
+  Object.keys(EX).forEach(function(k){
+    if (k === "idle") return;
+    [EX[k].n].concat(EX[k].a || []).forEach(function(a){ var w = words(a); ALIASES.push({w:" " + w.join(" ") + " ", c:w.join(""), k:k}); });
+  });
+  ALIASES.sort(function(a, b){ return b.c.length - a.c.length; });
+  function findDemo(name){
+    var w = words(name), spaced = " " + w.join(" ") + " ", compact = w.join(""), i;
+    for (i = 0; i < ALIASES.length; i++){ if (spaced.indexOf(ALIASES[i].w) >= 0) return ALIASES[i].k; }
+    for (i = 0; i < ALIASES.length; i++){ if (ALIASES[i].c.length >= 5 && compact.indexOf(ALIASES[i].c) >= 0) return ALIASES[i].k; }
+    return null;
+  }
+
+  /* =====================================================================
+     PARSER
+     ===================================================================== */
+  function toSec(tok){
+    tok = tok.trim().toLowerCase();
+    var m = tok.match(/^(\d+):(\d{1,2})$/);
+    if (m) return +m[1] * 60 + +m[2];
+    if (/^\d+(\.\d+)?$/.test(tok)) return Math.round(parseFloat(tok));
+    var re = /(\d+(?:\.\d+)?)\s*(min(?:ute)?s?|m|sec(?:ond)?s?|s)\b/g, t = 0, f = false, x;
+    while ((x = re.exec(tok))) { f = true; t += parseFloat(x[1]) * (x[2].charAt(0) === "m" ? 60 : 1); }
+    return f ? Math.round(t) : null;
+  }
+  var DUR = "(?:\\d+:\\d{2}|(?:\\d+(?:\\.\\d+)?\\s*(?:min(?:ute)?s?|m|sec(?:ond)?s?|s)\\b\\s*)+|\\d+(?:\\.\\d+)?)";
+  var EX_RE = new RegExp("^(.*?)[\\s,:\\-]*(" + DUR + ")\\s*$", "i");
+  var DUR_ONLY = new RegExp("^\\s*(" + DUR + ")\\s*$", "i");
+
+  function parse(text){
+    var lines = text.split(/\r?\n/), ex = [], warns = [], rounds = 1, defRest = DEFAULT_REST, pre = [], m, i, sec = "", title = "", pendingTitle = "";
+    for (i = 0; i < lines.length; i++){
+      var raw = lines[i].trim();
+      if (!raw) continue;
+      if (raw.charAt(0) === "#"){
+        var h = raw.replace(/^#+\s*/, "").trim();
+        if (h){ if (!ex.length && pendingTitle && !title) title = pendingTitle; pendingTitle = h; sec = h; }
+        continue;
+      }
+      var note = "", bar = raw.indexOf("|");
+      if (bar >= 0){ note = raw.slice(bar + 1).trim(); raw = raw.slice(0, bar).trim(); }
+      m = raw.match(/^(?:rounds?|repeat)\s*[:x]?\s*(\d+)\s*(?:x|rounds?)?$/i) || raw.match(/^(\d+)\s*(?:x\s*)?rounds?$/i);
+      if (m){ rounds = Math.max(1, Math.min(50, +m[1])); continue; }
+      m = raw.match(/^rest(\s+interval)?\b[\s:=-]*(.*)$/i);
+      if (m){
+        var rest = m[2].trim(), s = DEFAULT_REST;
+        if (rest){
+          var dm = rest.match(DUR_ONLY);
+          s = dm ? toSec(dm[1]) : null;
+          if (s === null){ warns.push("Line " + (i + 1) + ": couldn't read the time in “" + raw + "”"); continue; }
+        }
+        if (m[1]) defRest = s;
+        else if (ex.length) ex[ex.length - 1].restAfter = s;
+        else if (s > 0) pre.push({kind:"rest",name:"Rest",dur:s,note:note,sec:""});
+        continue;
+      }
+      m = raw.match(EX_RE);
+      if (!m || !m[1].trim() || toSec(m[2]) === null || toSec(m[2]) <= 0){
+        warns.push("Line " + (i + 1) + ": no time found in “" + raw + "”, skipped");
+        continue;
+      }
+      ex.push({name:m[1].trim(),dur:toSec(m[2]),note:note,restAfter:defRest,sec:sec});
+    }
+    var steps = [];
+    if (ex.length || pre.length) steps.push({kind:"ready",name:"Get ready",dur:GET_READY,note:"",sec:""});
+    pre.forEach(function(p){ steps.push(p); });
+    for (var r = 1; r <= rounds; r++){
+      ex.forEach(function(e, k){
+        steps.push({kind:"work",name:e.name,dur:e.dur,note:e.note,round:r,sec:e.sec,demo:findDemo(e.name)});
+        var last = k === ex.length - 1 && r === rounds;
+        if (!last && e.restAfter > 0) steps.push({kind:"rest",name:"Rest",dur:e.restAfter,note:"",sec:e.sec});
+      });
+    }
+    return {steps:steps,warns:warns,rounds:rounds,count:ex.length,title:title};
+  }
+
+  /* =====================================================================
+     GENERATOR
+     ===================================================================== */
+  function shuffle(a){ for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function durTxt(s){ return s % 60 === 0 ? (s / 60) + " min" : s < 60 ? s + "s" : Math.floor(s / 60) + ":" + (s % 60 < 10 ? "0" : "") + (s % 60); }
+  function generate(o, rnd){
+    var order = ["s","d","m"], E = order.filter(function(e){ return o.eq.indexOf(e) >= 0; });
+    if (!E.length) E = ["s"];
+    var W = EFF[o.eff].w, R = EFF[o.eff].r, total = o.min * 60;
+    var startDur = o.min <= 5 ? 30 : 40, nCool = o.min <= 5 ? 1 : 2, coolBase = 40;
+    var mid = total - GET_READY - 2 * startDur - nCool * coolBase;
+    var n = Math.max(2, Math.floor(mid / (W + R)));
+    var left = Math.max(0, mid - n * (W + R));
+    var coolDur = Math.round((coolBase + left / nCool) / 5) * 5;
+    var nW = Math.max(1, Math.round(n * .4)), nP = n - nW;
+    var hasMat = E.indexOf("m") >= 0, nonFloor = E.filter(function(e){ return e !== "m"; }), mixed = hasMat && nonFloor.length > 0;
+    function pool(eqs, ph){
+      var lists = eqs.map(function(e){ var l = POOL[e][ph].slice(); return rnd ? shuffle(l) : l; }), out = [], i = 0, more = true;
+      while (more){ more = false; lists.forEach(function(l){ if (i < l.length){ out.push(l[i]); more = true; } }); i++; }
+      return out.filter(function(k, idx){ return out.indexOf(k) === idx; });
+    }
+    var used = {}, last = null, lastTag = null;
+    function take(cands, cnt){
+      var res = [], guard = 0;
+      while (res.length < cnt && guard++ < 200){
+        var c = null, j;
+        for (j = 0; j < cands.length; j++){ if (!used[cands[j]] && EX[cands[j]].tag !== lastTag){ c = cands[j]; break; } }
+        if (!c) for (j = 0; j < cands.length; j++){ if (!used[cands[j]]){ c = cands[j]; break; } }
+        if (!c){ var any = false; cands.forEach(function(k){ if (k !== last){ used[k] = 0; any = true; } }); if (!any) break; continue; }
+        used[c] = 1; last = c; lastTag = EX[c].tag; res.push(c);
+      }
+      return res;
+    }
+    function uniq(a){ return a.filter(function(k, i){ return a.indexOf(k) === i; }); }
+    var base = mixed ? nonFloor : E;
+    var start = take(pool(base, "s"), 2);
+    var wake = take(pool(base, "w"), nW);
+    var push;
+    if (mixed){
+      var a = Math.ceil(nP / 2);
+      push = take(uniq(pool(nonFloor, "p").concat(pool(nonFloor, "w"))), a).concat(take(uniq(pool(["m"], "p").concat(pool(["m"], "w"))), nP - a));
+    } else {
+      push = take(uniq(pool(E, "p").concat(pool(E, "w"))), nP);
+    }
+    lastTag = null;
+    var coolC = (hasMat ? POOL.m.c : POOL.s.c).slice();
+    var cool = take(rnd && nCool < coolC.length ? shuffle(coolC) : coolC, nCool);
+    function line(k, d){ return EX[k].n + " " + durTxt(d) + " | " + EX[k].cue; }
+    var L = [];
+    L.push("# Anti-lazy routine · " + E.map(function(e){ return EQ_LABEL[e]; }).join(" + ") + " · " + o.min + " min");
+    L.push("# 1. Just start (too easy to skip)");
+    L.push("rest interval 0");
+    start.forEach(function(k){ L.push(line(k, startDur)); });
+    L.push("# 2. Wake up");
+    L.push("rest interval " + R + "s");
+    wake.forEach(function(k){ L.push(line(k, W)); });
+    L.push("# 3. Push (the hard part, then you are done)");
+    push.forEach(function(k){ L.push(line(k, W)); });
+    L.push("# 4. Cool down (finish feeling good)");
+    L.push("rest interval 0");
+    cool.forEach(function(k){ L.push(line(k, coolDur)); });
+    return L.join("\n");
+  }
+
+  /* =====================================================================
+     3D DEMO
+     ===================================================================== */
+  var Demo = (function(){
+    var T = null, api = {ok:false}, D = Math.PI / 180;
+    var LEN = {thigh:.44,shin:.42,upper:.28,fore:.25,spine:.24,chest:.26,shY:.22,shX:.19,hipX:.10,head:.17};
+    var VIEWS = {f:{yaw:26,pit:7,dist:4.2,ty:1.03},q:{yaw:50,pit:8,dist:4.2,ty:1.02},m:{yaw:68,pit:13,dist:3.35,ty:.3},md:{yaw:68,pit:10,dist:3.6,ty:.45}};
+    var THEME = {
+      light:{skin:0xd6ccb9,skinD:0xb3a892,shorts:0x4b4f55,db:0x2f3338,mat:0x8fb0cf,floor:0xe7e4dc,work:0x1f8a5b,rest:0x2c6fd1,ready:0xc47d0e,done:0x6b7075},
+      dark:{skin:0xe2dccd,skinD:0xbdb6a4,shorts:0x5d636b,db:0xa3a9b1,mat:0x3d4d5e,floor:0x262a2e,work:0x4cc38a,rest:0x6aa4ff,ready:0xf0b44c,done:0x9aa0a6}
+    };
+    var canvas, stage, renderer, scene, cam, mats = {}, root, spine, chest, neck, head, sh = [], el = [], ha = [], hp = [], kn = [], an = [];
+    var bone = {}, hands = [], dbs = [], matMesh, floorMesh;
+    var cache = {}, cur = null, curKey = null, clock = 0, last = 0, playing = true, frozen = false, visible = true, kind = "ready";
+    var view = VIEWS.f, orbit = {yaw:0,pit:0}, P = {}, v1, v2, v3, v4, v5, q1, UP, pE = [], pH = [], pK = [], pA = [];
+
+    function cp(o){ var r = {}, k; for (k in o) r[k] = Array.isArray(o[k]) ? o[k].slice() : o[k]; return r; }
+    function mrg(){ var r = {}, i, k, o; for (i = 0; i < arguments.length; i++){ o = arguments[i]; if (!o) continue; for (k in o) r[k] = Array.isArray(o[k]) ? o[k].slice() : o[k]; } return r; }
+    function mir(k){
+      var m = cp(k);
+      m.al = k.ar.slice(); m.ar = k.al.slice();
+      m.fl = [-k.fr[0],k.fr[1],k.fr[2]]; m.fr = [-k.fl[0],k.fl[1],k.fl[2]]; m.fa = [k.fa[1],k.fa[0]];
+      m.p = [-k.p[0],k.p[1],k.p[2]]; m.r = [k.r[0],-k.r[1],-k.r[2]];
+      m.sp = [k.sp[0],-k.sp[1],-k.sp[2]]; m.ch = [k.ch[0],-k.ch[1],-k.ch[2]]; m.hd = [k.hd[0],-k.hd[1]];
+      if (k.hl){ m.hl = [-k.hr[0],k.hr[1],k.hr[2]]; m.hr = [-k.hl[0],k.hl[1],k.hl[2]]; }
+      if (k.ll){ m.ll = k.lr.slice(); m.lr = k.ll.slice(); }
+      return m;
+    }
+    function compile(key){
+      if (cache[key]) return cache[key];
+      var ex = EX[key], tot = 0;
+      var keys = ex.k.map(function(k){ return k._m ? mir(mrg(DEF, ex.base, k._m)) : mrg(DEF, ex.base, k); });
+      keys.forEach(function(k){ k.t0 = tot; tot += k.t + (k.h || 0); });
+      var fields = ["p","r","sp","ch","hd","al","ar","fl","fr","fa","kp","ep"];
+      if (keys[0].hl) fields.push("hl", "hr");
+      if (keys[0].ll) fields.push("ll", "lr");
+      return (cache[key] = {keys:keys,dur:tot,armIK:!!keys[0].hl,legFK:!!keys[0].ll,hop:ex.hop || 0,lin:ex.ease === "lin",fields:fields,db:ex.db || null,floor:ex.eq === "m",
+        view:VIEWS[ex.vv || (ex.eq === "m" ? "m" : (ex.v || "f"))]});
+    }
+    function evalPose(c, time){
+      var n = c.keys.length, tt = ((time % c.dur) + c.dur) % c.dur, i, k, pv, u, e, f, j, a, b, o;
+      for (i = n - 1; i > 0; i--){ if (tt >= c.keys[i].t0) break; }
+      k = c.keys[i]; pv = c.keys[(i - 1 + n) % n];
+      u = Math.min(1, (tt - k.t0) / k.t); e = c.lin ? u : u * u * (3 - 2 * u);
+      for (f = 0; f < c.fields.length; f++){
+        a = pv[c.fields[f]]; b = k[c.fields[f]]; o = P[c.fields[f]] || (P[c.fields[f]] = []);
+        for (j = 0; j < b.length; j++) o[j] = a[j] + (b[j] - a[j]) * e;
+      }
+      return c.hop * Math.sin(Math.PI * u);
+    }
+
+    function O(parent, x, y, z, order){ var o = new T.Object3D(); o.position.set(x || 0, y || 0, z || 0); if (order) o.rotation.order = order; parent.add(o); return o; }
+    var cylGeo, sphGeo;
+    function sphere(parent, r, mat, x, y, z, sx, sy, sz){ var m = new T.Mesh(sphGeo, mat); m.position.set(x || 0, y || 0, z || 0); m.scale.set(r * (sx || 1), r * (sy || 1), r * (sz || 1)); m.castShadow = true; parent.add(m); return m; }
+    function taper(parent, rTop, rBot, y0, y1, sx, sz){ var m = new T.Mesh(new T.CylinderGeometry(rTop, rBot, y1 - y0, 22), mats.shirt); m.position.y = (y0 + y1) / 2; m.scale.set(sx, 1, sz); m.castShadow = true; parent.add(m); return m; }
+    function mkBone(r, mat){
+      var g = new T.Group(), c = new T.Mesh(cylGeo, mat), s1 = new T.Mesh(sphGeo, mat), s2 = new T.Mesh(sphGeo, mat);
+      s1.scale.setScalar(r); s2.scale.setScalar(r); c.castShadow = s1.castShadow = s2.castShadow = true;
+      g.add(c); g.add(s1); g.add(s2); scene.add(g);
+      return {g:g,c:c,s2:s2,r:r};
+    }
+    function setBone(b, A, B){
+      v5.subVectors(B, A); var len = v5.length();
+      if (len < 1e-5){ len = 1e-5; v5.set(0, 1, 0); } else v5.multiplyScalar(1 / len);
+      b.g.position.copy(A); b.g.quaternion.setFromUnitVectors(UP, v5);
+      b.c.scale.set(b.r, len, b.r); b.c.position.y = len / 2; b.s2.position.y = len;
+    }
+    function ik(S, Tg, a, b, pole, mid, end){
+      v1.subVectors(Tg, S); var len = v1.length(), l = Math.min(Math.max(len, Math.abs(a - b) + .002), a + b - .002);
+      if (len < 1e-6) v1.set(0, -1, 0); else v1.multiplyScalar(1 / len);
+      var cosA = Math.max(-1, Math.min(1, (a * a + l * l - b * b) / (2 * a * l))), sinA = Math.sqrt(1 - cosA * cosA);
+      v2.copy(pole).addScaledVector(v1, -pole.dot(v1));
+      if (v2.lengthSq() < 1e-8){ v2.set(0, 0, 1).addScaledVector(v1, -v1.z); if (v2.lengthSq() < 1e-8) v2.set(1, 0, 0); }
+      v2.normalize();
+      mid.copy(S).addScaledVector(v1, a * cosA).addScaledVector(v2, a * sinA);
+      end.copy(S).addScaledVector(v1, l);
+    }
+    function dumbbell(){
+      var g = new T.Group(), h = new T.Mesh(cylGeo, mats.db), a = new T.Mesh(cylGeo, mats.db), b = new T.Mesh(cylGeo, mats.db);
+      h.scale.set(.014, .17, .014); a.scale.set(.046, .055, .046); b.scale.set(.046, .055, .046); a.position.y = .085; b.position.y = -.085;
+      h.castShadow = a.castShadow = b.castShadow = true; g.add(h); g.add(a); g.add(b); g.visible = false; scene.add(g); return g;
+    }
+
+    function build(){
+      var i, s;
+      cylGeo = new T.CylinderGeometry(1, 1, 1, 18); sphGeo = new T.SphereGeometry(1, 20, 14);
+      ["skin","skinD","shirt","shorts","db","mat"].forEach(function(k){ mats[k] = new T.MeshStandardMaterial({roughness:.62,metalness:0}); });
+      mats.db.roughness = .4; mats.db.metalness = .3;
+      scene.add(new T.HemisphereLight(0xffffff, 0x8d939c, .9));
+      var sun = new T.DirectionalLight(0xffffff, .62); sun.position.set(2.4, 4.6, 3.4); sun.castShadow = true;
+      sun.shadow.mapSize.set(1024, 1024); sun.shadow.camera.left = -2.4; sun.shadow.camera.right = 2.4; sun.shadow.camera.top = 2.4; sun.shadow.camera.bottom = -2.4; sun.shadow.camera.near = .5; sun.shadow.camera.far = 12; sun.shadow.bias = -.0005;
+      scene.add(sun);
+      var fill = new T.DirectionalLight(0xffffff, .18); fill.position.set(-3, 2, -2); scene.add(fill);
+      floorMesh = new T.Mesh(new T.CircleGeometry(1.75, 48), new T.MeshBasicMaterial({transparent:true,opacity:.95}));
+      floorMesh.rotation.x = -Math.PI / 2; floorMesh.position.y = -.004; scene.add(floorMesh);
+      var sh2 = new T.Mesh(new T.CircleGeometry(1.75, 48), new T.ShadowMaterial({opacity:.2})); sh2.rotation.x = -Math.PI / 2; sh2.receiveShadow = true; scene.add(sh2);
+      matMesh = new T.Mesh(new T.BoxGeometry(.68, .012, 2.0), mats.mat); matMesh.position.set(0, .004, -.02); matMesh.receiveShadow = true; matMesh.visible = false; scene.add(matMesh);
+
+      root = O(scene, 0, 0, 0, "YXZ"); spine = O(root, 0, 0, 0, "YXZ"); chest = O(spine, 0, LEN.spine, 0, "YXZ"); neck = O(chest, 0, LEN.chest, 0, "YXZ"); head = O(neck, 0, LEN.head, .015);
+      sphere(root, .115, mats.shorts, 0, 0, 0, 1.32, .95, 1);
+      taper(spine, .104, .1, 0, LEN.spine, 1.2, .9); sphere(spine, .1, mats.shirt, 0, 0, 0, 1.2, .8, .9);
+      sphere(chest, .104, mats.shirt, 0, 0, 0, 1.2, .9, .9); taper(chest, .136, .104, 0, .2, 1.28, .84); sphere(chest, .136, mats.shirt, 0, .2, 0, 1.28, .5, .84);
+      var bar = new T.Mesh(cylGeo, mats.shirt); bar.scale.set(.055, LEN.shX * 2, .055); bar.rotation.z = Math.PI / 2; bar.position.set(0, LEN.shY, 0); bar.castShadow = true; chest.add(bar);
+      var nk = new T.Mesh(cylGeo, mats.skin); nk.scale.set(.04, .12, .04); nk.position.set(0, LEN.chest + .02, 0); nk.castShadow = true; chest.add(nk);
+      sphere(head, .105, mats.skin, 0, 0, 0, .92, 1.1, 1);
+      sphere(head, .022, mats.skinD, 0, -.012, .1);
+      for (i = 0; i < 2; i++){
+        s = i ? -1 : 1; var lm = i ? mats.skinD : mats.skin;
+        sh[i] = O(chest, s * LEN.shX, LEN.shY, 0, "XZY"); el[i] = O(sh[i], 0, -LEN.upper, 0); ha[i] = O(el[i], 0, -LEN.fore, 0);
+        hp[i] = O(root, s * LEN.hipX, 0, 0, "XZY"); kn[i] = O(hp[i], 0, -LEN.thigh, 0); an[i] = O(kn[i], 0, -LEN.shin, 0);
+        sphere(sh[i], .058, mats.shirt);
+        bone["ua" + i] = mkBone(.044, lm); bone["fa" + i] = mkBone(.037, lm);
+        bone["th" + i] = mkBone(.066, i ? mats.shorts : mats.shorts); bone["sn" + i] = mkBone(.05, lm); bone["ft" + i] = mkBone(.036, lm);
+        hands[i] = new T.Mesh(sphGeo, lm); hands[i].scale.setScalar(.046); hands[i].castShadow = true; scene.add(hands[i]);
+        dbs[i] = dumbbell();
+        pE[i] = new T.Vector3(); pH[i] = new T.Vector3(); pK[i] = new T.Vector3(); pA[i] = new T.Vector3();
+      }
+      /* thighs: upper half shorts colour, so use skin for the lower leg only */
+      bone.th0.c.material = bone.th0.s2.material = mats.skin; bone.th1.c.material = bone.th1.s2.material = mats.skinD;
+    }
+
+    function paint(){
+      var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches, th = dark ? THEME.dark : THEME.light;
+      mats.skin.color.setHex(th.skin); mats.skinD.color.setHex(th.skinD); mats.shorts.color.setHex(th.shorts); mats.db.color.setHex(th.db); mats.mat.color.setHex(th.mat);
+      mats.shirt.color.setHex(th[kind] || th.ready); floorMesh.material.color.setHex(th.floor);
+    }
+
+    function draw(){
+      if (!cur) return;
+      var hop = evalPose(cur, clock), i, s, A, Lg, yaw = P.r[1] * D;
+      root.position.set(P.p[0], P.p[1] + hop, P.p[2]);
+      root.rotation.set(P.r[0] * D, P.r[1] * D, P.r[2] * D);
+      spine.rotation.set(P.sp[0] * D, P.sp[1] * D, P.sp[2] * D);
+      chest.rotation.set(P.ch[0] * D, P.ch[1] * D, P.ch[2] * D);
+      neck.rotation.set(P.hd[0] * D, P.hd[1] * D, 0);
+      for (i = 0; i < 2; i++){
+        s = i ? -1 : 1;
+        if (!cur.armIK){ A = i ? P.ar : P.al; sh[i].rotation.set(-A[0] * D, s * A[2] * D, s * A[1] * D); el[i].rotation.x = -A[3] * D; }
+        if (cur.legFK){ Lg = i ? P.lr : P.ll; hp[i].rotation.set(-Lg[0] * D, 0, s * Lg[1] * D); kn[i].rotation.x = Lg[2] * D; an[i].rotation.x = P.fa[i] * D; }
+      }
+      root.updateMatrixWorld(true);
+      for (i = 0; i < 2; i++){
+        s = i ? -1 : 1;
+        /* arm */
+        sh[i].getWorldPosition(v3);
+        if (cur.armIK){
+          A = i ? P.hr : P.hl; v4.set(A[0], A[1] + hop, A[2]);
+          chest.getWorldQuaternion(q1); v5.set(s * P.ep[0], P.ep[1], P.ep[2]).applyQuaternion(q1);
+          ik(v3, v4, LEN.upper, LEN.fore, v5, pE[i], pH[i]);
+        } else { el[i].getWorldPosition(pE[i]); ha[i].getWorldPosition(pH[i]); }
+        setBone(bone["ua" + i], v3, pE[i]); setBone(bone["fa" + i], pE[i], pH[i]);
+        v4.subVectors(pH[i], pE[i]).normalize(); hands[i].position.copy(pH[i]).addScaledVector(v4, .03);
+        /* leg */
+        hp[i].getWorldPosition(v3);
+        var fx, fy, fz, dx, dy, dz;
+        if (cur.legFK){
+          kn[i].getWorldPosition(pK[i]); an[i].getWorldPosition(pA[i]); an[i].getWorldQuaternion(q1);
+          v4.set(0, 0, 1).applyQuaternion(q1); fx = v4.x; fy = v4.y; fz = v4.z; v4.set(0, -1, 0).applyQuaternion(q1); dx = v4.x; dy = v4.y; dz = v4.z;
+        } else {
+          A = i ? P.fr : P.fl; v4.set(A[0], A[1] + hop, A[2]);
+          root.getWorldQuaternion(q1); v5.set(s * P.kp[0], P.kp[1], P.kp[2]).applyQuaternion(q1);
+          ik(v3, v4, LEN.thigh, LEN.shin, v5, pK[i], pA[i]);
+          var fa = P.fa[i] * D, ca = Math.cos(fa), sa = Math.sin(fa), wx = Math.sin(yaw), wz = Math.cos(yaw);
+          fx = wx * ca; fy = -sa; fz = wz * ca; dx = -wx * sa; dy = -ca; dz = -wz * sa;
+        }
+        setBone(bone["th" + i], v3, pK[i]); setBone(bone["sn" + i], pK[i], pA[i]);
+        v1.set(pA[i].x - fx * .045 + dx * .034, pA[i].y - fy * .045 + dy * .034, pA[i].z - fz * .045 + dz * .034);
+        v2.set(pA[i].x + fx * .15 + dx * .034, pA[i].y + fy * .15 + dy * .034, pA[i].z + fz * .15 + dz * .034);
+        setBone(bone["ft" + i], v1, v2);
+      }
+      /* dumbbells */
+      if (cur.db){
+        var ax = cur.db.axis;
+        if (ax === "x") v1.set(Math.cos(yaw), 0, -Math.sin(yaw)); else if (ax === "y") v1.set(0, 1, 0); else v1.set(Math.sin(yaw), 0, Math.cos(yaw));
+        for (i = 0; i < 2; i++){
+          dbs[i].visible = !(cur.db.one && i);
+          if (cur.db.one) dbs[i].position.addVectors(hands[0].position, hands[1].position).multiplyScalar(.5); else dbs[i].position.copy(hands[i].position);
+          dbs[i].quaternion.setFromUnitVectors(UP, v1);
+        }
+      } else { dbs[0].visible = dbs[1].visible = false; }
+      matMesh.visible = cur.floor;
+      /* camera */
+      var cy = (view.yaw + orbit.yaw) * D, cpit = Math.max(-5, Math.min(70, view.pit + orbit.pit)) * D;
+      cam.position.set(Math.sin(cy) * Math.cos(cpit) * view.dist, view.ty + Math.sin(cpit) * view.dist, Math.cos(cy) * Math.cos(cpit) * view.dist);
+      v1.set(0, view.ty, 0); cam.lookAt(v1);
+      renderer.render(scene, cam);
+    }
+    function size(){
+      var w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
+      renderer.setSize(w, h, false); cam.aspect = w / h;
+      cam.fov = w / h < 1.15 ? 38 : 32; cam.updateProjectionMatrix();
+    }
+    function frame(now){
+      requestAnimationFrame(frame);
+      var dt = Math.min(.1, (now - last) / 1000); last = now;
+      if (frozen || !visible || document.hidden) return;
+      if (playing) clock += dt;
+      draw();
+    }
+
+    api.init = function(){
+      canvas = $("demo"); stage = $("stage"); T = window.THREE;
+      if (!T){ fail(); return; }
+      try {
+        renderer = new T.WebGLRenderer({canvas:canvas,antialias:true,alpha:true});
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+        scene = new T.Scene(); cam = new T.PerspectiveCamera(32, 1.5, .1, 40);
+        v1 = new T.Vector3(); v2 = new T.Vector3(); v3 = new T.Vector3(); v4 = new T.Vector3(); v5 = new T.Vector3(); q1 = new T.Quaternion(); UP = new T.Vector3(0, 1, 0);
+        build(); paint(); size();
+      } catch (e){ fail(); return; }
+      api.ok = true;
+      if (window.matchMedia){
+        var mq = window.matchMedia("(prefers-color-scheme: dark)"), f = function(){ paint(); if (frozen || !playing) draw(); };
+        if (mq.addEventListener) mq.addEventListener("change", f); else if (mq.addListener) mq.addListener(f);
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) api.setPlaying(false);
+      }
+      if (window.ResizeObserver) new ResizeObserver(function(){ size(); draw(); }).observe(stage); else window.addEventListener("resize", function(){ size(); draw(); });
+      if (window.IntersectionObserver) new IntersectionObserver(function(en){ visible = en[0].isIntersecting; }).observe(stage);
+      var drag = null;
+      canvas.addEventListener("pointerdown", function(e){ drag = {x:e.clientX,y:e.clientY,yaw:orbit.yaw,pit:orbit.pit}; try { canvas.setPointerCapture(e.pointerId); } catch (x){} });
+      canvas.addEventListener("pointermove", function(e){ if (!drag) return; orbit.yaw = drag.yaw - (e.clientX - drag.x) * .5; orbit.pit = drag.pit + (e.clientY - drag.y) * .3; $("demohint").style.display = "none"; if (!playing || frozen) draw(); });
+      var endDrag = function(){ drag = null; };
+      canvas.addEventListener("pointerup", endDrag); canvas.addEventListener("pointercancel", endDrag);
+      canvas.addEventListener("dblclick", function(){ orbit.yaw = orbit.pit = 0; if (!playing) draw(); });
+      api.show("idle");
+      last = performance.now(); requestAnimationFrame(frame);
+    };
+    function fail(){ api.ok = false; $("nodemo").hidden = false; $("demo").style.display = "none"; $("demoplay").style.display = "none"; $("demohint").style.display = "none"; }
+    api.show = function(key){
+      if (!api.ok) return;
+      if (!key || !EX[key]) key = "idle";
+      if (key === curKey) return;
+      curKey = key; cur = compile(key); clock = 0; view = cur.view; orbit.yaw = orbit.pit = 0;
+      if (!playing || frozen) { clock = cur.keys.length > 1 ? cur.keys[1].t0 + cur.keys[1].t : 0; draw(); }
+    };
+    api.setKind = function(k){ if (k === kind) return; kind = k; if (api.ok){ paint(); if (!playing || frozen) draw(); } };
+    api.setPlaying = function(on){ playing = on; var b = $("demoplay"); b.textContent = on ? "❚❚" : "▶"; b.setAttribute("aria-label", on ? "Pause demo" : "Play demo"); };
+    api.toggle = function(){ api.setPlaying(!playing); };
+    /* test hooks */
+    api.pose = function(key, time, yaw){ frozen = true; curKey = null; api.show(key); clock = time; if (yaw !== undefined) orbit.yaw = yaw - view.yaw; draw(); return cur.dur; };
+    api.keys = function(){ return Object.keys(EX); };
+    api.info = function(key){ var c = compile(key); return {dur:c.dur,n:c.keys.length,t:c.keys.map(function(k){ return k.t0 + k.t; }),m:c.keys.map(function(k){ return k.t0 + k.t / 2; })}; };
+    return api;
+  })();
+  window.__demo = Demo; window.__parse = parse; window.__gen = generate; window.__find = findDemo;
+
+  /* =====================================================================
+     TIMER
+     ===================================================================== */
+  function fmt(s){ s = Math.max(0, Math.round(s)); var m = Math.floor(s / 60), r = s % 60; return m + ":" + (r < 10 ? "0" : "") + r; }
+  var steps = [], rowEls = [], idx = 0, remain = 0, running = false, endAt = 0, tid = null, lastBeep = null, finished = false, total = 0, nRounds = 1;
+  var ctx = null, wakeLock = null;
+
+  function audio(){ try { if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === "suspended") ctx.resume(); } catch (e){ ctx = null; } }
+  function beep(freq, dur){
+    if (!$("sound").checked || !ctx) return;
+    try {
+      var o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime;
+      o.frequency.value = freq; o.type = "sine";
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + dur + 0.02);
+    } catch (e){}
+  }
+  function buzz(ms){ try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e){} }
+  function wake(on){
+    try {
+      if (on && navigator.wakeLock){ navigator.wakeLock.request("screen").then(function(l){ wakeLock = l; }).catch(function(){}); }
+      else if (!on && wakeLock){ wakeLock.release(); wakeLock = null; }
+    } catch (e){}
+  }
+  function elapsedSec(){
+    var done = 0, i;
+    for (i = 0; i < idx; i++) done += steps[i].dur;
+    return finished ? total : done + (steps[idx] ? steps[idx].dur - remain / 1000 : 0);
+  }
+  function nextWork(from){ for (var i = from; i < steps.length; i++){ if (steps[i].kind === "work") return steps[i]; } return null; }
+
+  var LABEL = {ready:"GET READY",work:"WORK",rest:"REST",done:"DONE"};
+  function showDemo(){
+    var s = steps[idx], tag = $("demotag");
+    if (!steps.length || finished || !s){ Demo.show("idle"); Demo.setKind(finished ? "done" : "ready"); tag.textContent = finished ? "DONE" : "3D DEMO"; return; }
+    var w = s.kind === "work" ? s : nextWork(idx + 1);
+    Demo.setKind(s.kind);
+    if (!w){ Demo.show("idle"); tag.textContent = "REST"; return; }
+    Demo.show(w.demo);
+    tag.textContent = (s.kind === "work" ? "DEMO · " : "UP NEXT · ") + w.name.toUpperCase() + (w.demo ? "" : " (no 3D demo)");
+  }
+  function render(){
+    var s = steps[idx], t = $("timer");
+    if (!steps.length){
+      t.dataset.kind = "ready"; $("state").textContent = "READY"; $("time").textContent = "0:00"; $("sec").textContent = "";
+      $("ename").textContent = "Generate a routine or type one"; $("enote").textContent = "";
+      $("stepinfo").textContent = "Step 0 / 0"; $("elapsed").textContent = "0:00 / 0:00"; $("next").textContent = "";
+      $("pbar").style.width = "0"; $("obar").style.width = "0"; $("go").textContent = "Start";
+      showDemo(); return;
+    }
+    if (finished){
+      t.dataset.kind = "done"; $("state").textContent = LABEL.done; $("time").textContent = fmt(total); $("sec").textContent = "";
+      $("ename").textContent = "Workout complete"; $("enote").textContent = "You showed up. That was the hard part."; $("next").textContent = "";
+      $("pbar").style.width = "100%"; $("obar").style.width = "100%";
+      $("stepinfo").textContent = "Step " + steps.length + " / " + steps.length; $("elapsed").textContent = fmt(total) + " / " + fmt(total);
+      $("go").textContent = "Again";
+    } else {
+      t.dataset.kind = s.kind; $("state").textContent = LABEL[s.kind];
+      var w = s.kind === "work" ? s : nextWork(idx + 1);
+      $("sec").textContent = (s.sec || (s.kind === "ready" && w ? w.sec : "")) || "";
+      $("time").textContent = fmt(Math.ceil(remain / 1000));
+      $("ename").textContent = s.name; $("enote").textContent = s.note || (s.kind === "work" && nRounds > 1 ? "Round " + s.round + " of " + nRounds : "");
+      $("pbar").style.width = (100 * (1 - remain / (s.dur * 1000))) + "%";
+      var el = elapsedSec();
+      $("obar").style.width = (100 * el / total) + "%";
+      $("stepinfo").textContent = "Step " + (idx + 1) + " / " + steps.length;
+      $("elapsed").textContent = fmt(el) + " / " + fmt(total);
+      var nx = steps[idx + 1];
+      $("next").innerHTML = nx ? "Next: <b></b> · " + fmt(nx.dur) : "Last step";
+      if (nx) $("next").querySelector("b").textContent = nx.name;
+      $("go").textContent = running ? "Pause" : (el > 0.5 ? "Resume" : "Start");
+    }
+    for (var i = 0; i < rowEls.length; i++){
+      rowEls[i].className = "row" + (i === idx && !finished ? " cur" : "") + (i < idx || finished ? " past" : "");
+    }
+    showDemo();
+  }
+  var lastCur = -1;
+  function scrollCur(){
+    if (idx === lastCur) return; lastCur = idx;
+    var r = rowEls[idx], box = $("steps");
+    if (r){ try { box.scrollTop = r.offsetTop - box.offsetTop - 60; } catch (e){} }
+  }
+  function buildList(){
+    var ol = $("steps"), lastSec = ""; ol.innerHTML = ""; rowEls = [];
+    steps.forEach(function(s, i){
+      if (s.kind === "work" && s.sec && s.sec !== lastSec){
+        var h = document.createElement("li"); h.className = "sech"; h.textContent = s.sec + (nRounds > 1 ? " · round " + s.round : ""); ol.appendChild(h);
+      }
+      if (s.kind === "work") lastSec = s.sec;
+      var li = document.createElement("li"); li.className = "row"; li.tabIndex = 0;
+      li.innerHTML = '<span class="dot ' + s.kind + '"></span><span class="n"></span>' + (s.demo ? '<span class="cube">3D</span>' : "") + '<span class="d"></span>';
+      li.querySelector(".n").textContent = s.name; li.querySelector(".d").textContent = fmt(s.dur);
+      li.onclick = function(){ goTo(i); };
+      li.onkeydown = function(e){ if (e.key === "Enter") goTo(i); };
+      ol.appendChild(li); rowEls.push(li);
+    });
+  }
+
+  function stop(){ running = false; clearInterval(tid); tid = null; wake(false); }
+  function goTo(i){
+    if (!steps.length) return;
+    i = Math.max(0, Math.min(steps.length - 1, i));
+    finished = false; idx = i; remain = steps[i].dur * 1000; lastBeep = null;
+    if (running) endAt = performance.now() + remain;
+    render(); scrollCur();
+  }
+  function finish(){
+    stop(); finished = true; remain = 0; beep(523, 0.25); setTimeout(function(){ beep(659, 0.25); }, 260); setTimeout(function(){ beep(784, 0.5); }, 520); buzz([200,100,200,100,400]);
+    render();
+  }
+  function tick(){
+    remain = Math.max(0, endAt - performance.now());
+    var sec = Math.ceil(remain / 1000);
+    if (sec >= 1 && sec <= 3 && sec !== lastBeep && steps[idx].dur > 3){ lastBeep = sec; beep(660, 0.12); }
+    if (remain <= 0){
+      if (idx + 1 >= steps.length){ finish(); return; }
+      idx++; remain = steps[idx].dur * 1000; endAt += remain; lastBeep = null;
+      beep(steps[idx].kind === "work" ? 988 : 523, 0.35); buzz(150); scrollCur();
+    }
+    render();
+  }
+  function toggle(){
+    if (!steps.length) return;
+    audio();
+    if (finished) goTo(0);
+    if (running){ stop(); render(); return; }
+    running = true; endAt = performance.now() + remain; tid = setInterval(tick, 100); wake(true); beep(440, 0.08); render();
+  }
+  function reset(){ stop(); finished = false; idx = 0; remain = steps.length ? steps[0].dur * 1000 : 0; lastBeep = null; lastCur = -1; render(); scrollCur(); }
+
+  /* =====================================================================
+     WIRING
+     ===================================================================== */
+  var TEXT_KEY = "workout-timer-text", OPT_KEY = "workout-gen-opts";
+  function save(k, v){ try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e){} }
+  function load(k){ try { return localStorage.getItem(k); } catch (e){ return null; } }
+
+  function refresh(){
+    var p = parse($("src").value);
+    stop(); finished = false; idx = 0; steps = p.steps; nRounds = p.rounds;
+    total = steps.reduce(function(a, s){ return a + s.dur; }, 0);
+    remain = steps.length ? steps[0].dur * 1000 : 0; lastBeep = null; lastCur = -1;
+    $("warn").innerHTML = ""; p.warns.forEach(function(w){ var d = document.createElement("div"); d.textContent = w; $("warn").appendChild(d); });
+    $("sum").textContent = p.count ? p.count + " exercise" + (p.count > 1 ? "s" : "") + (p.rounds > 1 ? " × " + p.rounds + " rounds" : "") + " · " + fmt(total) : "";
+    $("seqtitle").textContent = p.title || "Sequence";
+    buildList(); render();
+  }
+  function setText(t){ $("src").value = t; refresh(); save(TEXT_KEY, t); }
+
+  var opts = {eq:["s"],min:10,eff:"med"};
+  try { var so = JSON.parse(load(OPT_KEY) || "null"); if (so && so.eq && so.eq.length && EFF[so.eff] && so.min) opts = {eq:so.eq.filter(function(e){ return POOL[e]; }),min:+so.min,eff:so.eff}; if (!opts.eq.length) opts.eq = ["s"]; } catch (e){}
+  function syncChips(){
+    var i, b;
+    b = $("eq").children; for (i = 0; i < b.length; i++) b[i].setAttribute("aria-pressed", opts.eq.indexOf(b[i].dataset.v) >= 0 ? "true" : "false");
+    b = $("len").children; for (i = 0; i < b.length; i++) b[i].setAttribute("aria-pressed", +b[i].dataset.v === opts.min ? "true" : "false");
+    b = $("eff").children; for (i = 0; i < b.length; i++) b[i].setAttribute("aria-pressed", b[i].dataset.v === opts.eff ? "true" : "false");
+  }
+  function chipClick(boxId, fn){
+    $(boxId).addEventListener("click", function(e){
+      var b = e.target.closest ? e.target.closest("button") : null; if (!b) return;
+      fn(b.dataset.v); syncChips(); save(OPT_KEY, JSON.stringify(opts));
+    });
+  }
+  chipClick("eq", function(v){ var i = opts.eq.indexOf(v); if (i >= 0){ if (opts.eq.length > 1) opts.eq.splice(i, 1); } else opts.eq.push(v); });
+  chipClick("len", function(v){ opts.min = +v; });
+  chipClick("eff", function(v){ opts.eff = v; });
+
+  var prevText = null;
+  $("gengo").onclick = function(){
+    var curated = generate(opts, false), now = $("src").value;
+    prevText = now;
+    setText(now.trim() === curated.trim() ? generate(opts, true) : curated);
+    $("undo").hidden = prevText.trim() === "";
+  };
+  $("undo").onclick = function(){ if (prevText === null) return; var t = prevText; prevText = null; setText(t); $("undo").hidden = true; };
+
+  var timeout = null;
+  $("src").addEventListener("input", function(){
+    clearTimeout(timeout);
+    timeout = setTimeout(function(){ refresh(); save(TEXT_KEY, $("src").value); }, 250);
+  });
+  $("go").onclick = toggle;
+  $("skip").onclick = function(){ goTo(idx + 1); };
+  $("prev").onclick = function(){ goTo(remain < (steps[idx] ? steps[idx].dur * 1000 - 2000 : 0) ? idx : idx - 1); };
+  $("reset").onclick = reset;
+  $("demoplay").onclick = function(){ Demo.toggle(); };
+  $("clear").onclick = function(){ prevText = $("src").value; $("undo").hidden = prevText.trim() === ""; $("src").value = ""; refresh(); save(TEXT_KEY, null); $("src").focus(); };
+  $("copy").onclick = function(){
+    var b = $("copy");
+    function ok(){ b.textContent = "Copied"; setTimeout(function(){ b.textContent = "Copy text"; }, 1200); }
+    try { navigator.clipboard.writeText($("src").value).then(ok, function(){ $("src").select(); }); } catch (e){ $("src").select(); }
+  };
+  document.addEventListener("keydown", function(e){
+    var tag = (e.target.tagName || "").toLowerCase();
+    if (tag === "textarea" || tag === "input" || tag === "li") return;
+    if (e.key === " " && tag !== "button"){ e.preventDefault(); toggle(); }
+    else if (e.key === "ArrowRight") $("skip").click();
+    else if (e.key === "ArrowLeft") $("prev").click();
+  });
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden && running) wake(true); });
+
+  function startDemo(){ Demo.init(); if (Demo.ok) showDemo(); }
+  if (window.THREE) startDemo();
+  else {
+    var sc = document.createElement("script");
+    sc.src = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"; sc.onload = startDemo; sc.onerror = startDemo;
+    document.head.appendChild(sc);
+  }
+  syncChips();
+  var saved = load(TEXT_KEY);
+  if (saved !== null && saved.trim() && saved.indexOf(OLD_SAMPLE_HEAD) !== 0) { $("src").value = saved; refresh(); }
+  else setText(generate(opts, false));
+})();
+</script>
+</body>
+</html>
