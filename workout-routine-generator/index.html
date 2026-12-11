@@ -35,18 +35,23 @@ header p{margin:2px 0 18px;color:var(--mute);font-size:14px}
 <!-- TIMER + 3D DEMO -->
 <style>
 #timer{text-align:center;--c:var(--ready)}
-@media (min-width:761px) and (min-height:780px){#timer{position:sticky;top:12px}}
+@media (min-width:761px) and (min-height:880px){#timer{position:sticky;top:12px}}
 #timer[data-kind="work"]{--c:var(--work)}
 #timer[data-kind="rest"]{--c:var(--rest)}
 #timer[data-kind="ready"]{--c:var(--ready)}
 #timer[data-kind="done"]{--c:var(--accent)}
 .stage{position:relative;height:clamp(240px,40vh,330px);margin:-18px -18px 14px;border-bottom:1px solid var(--line);border-radius:13px 13px 0 0;overflow:hidden;background:var(--bg)}
-.stage canvas{width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+.stage canvas{position:relative;z-index:1;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+.insetbg,.inset{position:absolute;left:10px;bottom:10px}
+.insetbg{z-index:0;border-radius:6px;background:var(--card)}
+.inset{z-index:2;pointer-events:none;border:1px solid var(--line);border-radius:6px}
+.inset span{position:absolute;left:8px;right:8px;top:5px;font-size:10.5px;font-weight:700;letter-spacing:.05em;color:var(--rest);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.insetbg[hidden],.inset[hidden]{display:none}
 .stage canvas:active{cursor:grabbing}
-.tag{position:absolute;left:12px;top:10px;max-width:calc(100% - 64px);padding:2px 10px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--c);font-size:12px;font-weight:700;letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dbtn{position:absolute;right:10px;top:8px;width:32px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:11px;line-height:1;padding:0}
-.hint{position:absolute;right:12px;bottom:8px;font-size:11px;color:var(--mute);pointer-events:none}
-.nodemo{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;color:var(--mute);font-size:13px}
+.tag{position:absolute;z-index:2;left:12px;top:10px;max-width:calc(100% - 64px);padding:2px 10px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--c);font-size:12px;font-weight:700;letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dbtn{position:absolute;z-index:2;right:10px;top:8px;width:32px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:11px;line-height:1;padding:0}
+.hint{position:absolute;z-index:2;right:12px;bottom:8px;font-size:11px;color:var(--mute);pointer-events:none}
+.nodemo{position:absolute;z-index:2;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;color:var(--mute);font-size:13px}
 .nodemo[hidden]{display:none}
 .statebar{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
 .state{display:inline-block;padding:3px 12px;border-radius:99px;border:1.5px solid var(--c);color:var(--c);font-size:13px;font-weight:700;letter-spacing:.08em}
@@ -58,8 +63,17 @@ header p{margin:2px 0 18px;color:var(--mute);font-size:14px}
 .bar i{display:block;height:100%;width:0;background:var(--c);transition:width .1s linear}
 .bar.thin{height:4px;margin:6px 0}
 .meta{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
-.next{margin-top:8px;font-size:14px;color:var(--mute)}
-.next b{color:var(--ink);font-weight:600;text-transform:capitalize}
+.upnext{margin-top:12px;padding:8px 12px 9px;border:1.5px solid var(--line);border-left:5px solid var(--rest);border-radius:10px;background:var(--bg);text-align:left}
+.upnext[hidden]{display:none}
+.upnext.soon{border-color:var(--rest);box-shadow:0 0 0 3px rgba(70,130,220,.22)}
+.un-l{font-size:11.5px;font-weight:700;letter-spacing:.07em;color:var(--rest)}
+.un-sec{display:inline-block;margin-top:4px;padding:1px 9px;border-radius:99px;background:var(--ink);color:var(--card);font-size:11.5px;font-weight:600}
+.un-sec:empty{display:none}
+.un-main{display:flex;gap:10px;align-items:baseline;justify-content:space-between}
+.un-name{font-size:clamp(20px,2.4vw,24px);font-weight:700;line-height:1.3;text-transform:capitalize}
+.un-dur{flex:none;font-size:15px;color:var(--mute);font-variant-numeric:tabular-nums}
+.un-note{font-size:13.5px;color:var(--mute)}
+.un-note:empty{display:none}
 .ctrl{display:flex;gap:8px;justify-content:center;margin-top:14px}
 .ctrl button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 14px;min-width:48px}
 .ctrl button:hover,.dbtn:hover{border-color:var(--mute)}
@@ -70,7 +84,9 @@ button:focus-visible,textarea:focus-visible,.row:focus-visible{outline:2px solid
 </style>
 <section class="card" id="timer" data-kind="ready" aria-label="Timer and exercise demo">
   <div class="stage" id="stage">
+    <div class="insetbg" id="insetbg" hidden></div>
     <canvas id="demo" aria-label="3D demo of the exercise"></canvas>
+    <div class="inset" id="inset" hidden><span id="insettag">NEXT</span></div>
     <div class="tag" id="demotag">DEMO</div>
     <button class="dbtn" id="demoplay" title="Pause or play the demo" aria-label="Pause demo">❚❚</button>
     <div class="hint" id="demohint">drag to rotate</div>
@@ -83,7 +99,12 @@ button:focus-visible,textarea:focus-visible,.row:focus-visible{outline:2px solid
   <div class="bar"><i id="pbar"></i></div>
   <div class="meta"><span id="stepinfo">Step 0 / 0</span><span id="elapsed">0:00 / 0:00</span></div>
   <div class="bar thin"><i id="obar"></i></div>
-  <div class="next" id="next"></div>
+  <div class="upnext" id="upnext" hidden aria-live="polite">
+    <div class="un-l" id="un-l">UP NEXT</div>
+    <div class="un-sec" id="un-sec"></div>
+    <div class="un-main"><span class="un-name" id="un-name"></span><span class="un-dur" id="un-dur"></span></div>
+    <div class="un-note" id="un-note"></div>
+  </div>
   <div class="ctrl">
     <button id="prev" title="Previous step (←)" aria-label="Previous step">⏮</button>
     <button id="go" class="main" title="Start / pause (Space)">Start</button>
@@ -105,6 +126,9 @@ h2{margin:0 0 8px;font-size:15px;letter-spacing:.02em}
 .chips button:hover{border-color:var(--mute)}
 .chips button[aria-pressed="true"]{background:var(--ink);color:var(--card);border-color:var(--ink);font-weight:600}
 .chips small{font-size:11px;opacity:.75;margin-left:4px;font-weight:400}
+.cust{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--mute)}
+.cust input{width:86px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);padding:5px 10px;font:inherit;font-size:14px}
+.cust input.on{border-color:var(--ink);font-weight:600}
 .tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
 .tools button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:5px 10px;font-size:13px}
 .tools button:hover{border-color:var(--mute)}
@@ -130,6 +154,9 @@ h2{margin:0 0 8px;font-size:15px;letter-spacing:.02em}
         <button type="button" data-v="10" aria-pressed="true">10 min</button>
         <button type="button" data-v="15" aria-pressed="false">15 min</button>
         <button type="button" data-v="20" aria-pressed="false">20 min</button>
+        <button type="button" data-v="30" aria-pressed="false">30 min</button>
+        <button type="button" data-v="60" aria-pressed="false">60 min</button>
+        <label class="cust"><input id="lenc" type="number" min="5" max="180" step="1" inputmode="numeric" placeholder="custom" aria-label="Custom length in minutes, 5 to 180"> min <small>max 180 (3 h)</small></label>
       </div>
     </div>
     <div class="opt"><span class="lab">Effort</span>
@@ -156,6 +183,7 @@ textarea{width:100%;min-height:230px;resize:vertical;border:1px solid var(--line
 .row:hover{background:var(--bg)}
 .row.cur{background:var(--bg);outline:1.5px solid var(--mute)}
 .row.past{opacity:.45}
+.row.nxt .n::after{content:"NEXT";margin-left:8px;padding:0 4px;border:1px solid var(--rest);border-radius:4px;color:var(--rest);font-size:10px;font-weight:700;letter-spacing:.05em;vertical-align:1px}
 .dot{width:8px;height:8px;border-radius:50%;flex:none}
 .dot.work{background:var(--work)}.dot.rest{background:var(--rest)}.dot.ready{background:var(--ready)}
 .row .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:capitalize}
@@ -370,7 +398,7 @@ details summary{cursor:pointer;font-weight:650;font-size:15px}
           if (s === null){ warns.push("Line " + (i + 1) + ": couldn't read the time in “" + raw + "”"); continue; }
         }
         if (m[1]) defRest = s;
-        else if (ex.length) ex[ex.length - 1].restAfter = s;
+        else if (ex.length){ ex[ex.length - 1].restAfter = s; ex[ex.length - 1].restNote = note; }
         else if (s > 0) pre.push({kind:"rest",name:"Rest",dur:s,note:note,sec:""});
         continue;
       }
@@ -388,7 +416,7 @@ details summary{cursor:pointer;font-weight:650;font-size:15px}
       ex.forEach(function(e, k){
         steps.push({kind:"work",name:e.name,dur:e.dur,note:e.note,round:r,sec:e.sec,demo:findDemo(e.name)});
         var last = k === ex.length - 1 && r === rounds;
-        if (!last && e.restAfter > 0) steps.push({kind:"rest",name:"Rest",dur:e.restAfter,note:"",sec:e.sec});
+        if (!last && e.restAfter > 0) steps.push({kind:"rest",name:"Rest",dur:e.restAfter,note:e.restNote || "",sec:e.sec});
       });
     }
     return {steps:steps,warns:warns,rounds:rounds,count:ex.length,title:title};
@@ -402,13 +430,8 @@ details summary{cursor:pointer;font-weight:650;font-size:15px}
   function generate(o, rnd){
     var order = ["s","d","m"], E = order.filter(function(e){ return o.eq.indexOf(e) >= 0; });
     if (!E.length) E = ["s"];
-    var W = EFF[o.eff].w, R = EFF[o.eff].r, total = o.min * 60;
-    var startDur = o.min <= 5 ? 30 : 40, nCool = o.min <= 5 ? 1 : 2, coolBase = 40;
-    var mid = total - GET_READY - 2 * startDur - nCool * coolBase;
-    var n = Math.max(2, Math.floor(mid / (W + R)));
-    var left = Math.max(0, mid - n * (W + R));
-    var coolDur = Math.round((coolBase + left / nCool) / 5) * 5;
-    var nW = Math.max(1, Math.round(n * .4)), nP = n - nW;
+    var mins = Math.max(5, Math.min(180, Math.round(+o.min) || 10));
+    var W = EFF[o.eff].w, R = EFF[o.eff].r, slot = W + R, total = mins * 60, BLOCK = 10, BREAK = 60;
     var hasMat = E.indexOf("m") >= 0, nonFloor = E.filter(function(e){ return e !== "m"; }), mixed = hasMat && nonFloor.length > 0;
     function pool(eqs, ph){
       var lists = eqs.map(function(e){ var l = POOL[e][ph].slice(); return rnd ? shuffle(l) : l; }), out = [], i = 0, more = true;
@@ -418,7 +441,7 @@ details summary{cursor:pointer;font-weight:650;font-size:15px}
     var used = {}, last = null, lastTag = null;
     function take(cands, cnt){
       var res = [], guard = 0;
-      while (res.length < cnt && guard++ < 200){
+      while (res.length < cnt && guard++ < 2000){
         var c = null, j;
         for (j = 0; j < cands.length; j++){ if (!used[cands[j]] && EX[cands[j]].tag !== lastTag){ c = cands[j]; break; } }
         if (!c) for (j = 0; j < cands.length; j++){ if (!used[cands[j]]){ c = cands[j]; break; } }
@@ -428,33 +451,40 @@ details summary{cursor:pointer;font-weight:650;font-size:15px}
       return res;
     }
     function uniq(a){ return a.filter(function(k, i){ return a.indexOf(k) === i; }); }
-    var base = mixed ? nonFloor : E;
-    var start = take(pool(base, "s"), 2);
-    var wake = take(pool(base, "w"), nW);
-    var push;
-    if (mixed){
-      var a = Math.ceil(nP / 2);
-      push = take(uniq(pool(nonFloor, "p").concat(pool(nonFloor, "w"))), a).concat(take(uniq(pool(["m"], "p").concat(pool(["m"], "w"))), nP - a));
-    } else {
-      push = take(uniq(pool(E, "p").concat(pool(E, "w"))), nP);
+    var base = mixed ? nonFloor : E, long = mins > 20;
+    var startPool = pool(base, "s"), nStart = Math.min(mins >= 30 ? 3 : 2, startPool.length);
+    var startDur = mins <= 5 ? 30 : 40, nCool = mins <= 5 ? 1 : 2, coolBase = mins >= 30 ? 60 : 40;
+    var mid = total - GET_READY - nStart * startDur - nCool * coolBase;
+    var n = Math.max(2, Math.floor(mid / slot));
+    var nW = Math.max(1, Math.round(n * .4)); if (long) nW = Math.min(5, nW);
+    var nP = n - nW, K = long ? Math.max(1, Math.ceil(nP / BLOCK)) : 1;
+    if (K > 1){ n = Math.max(2, Math.floor((mid - (K - 1) * (BREAK - R)) / slot)); nP = n - nW; K = Math.max(1, Math.ceil(nP / BLOCK)); }
+    var left = Math.max(0, mid - n * slot - (K - 1) * (BREAK - R));
+    var coolDur = Math.round((coolBase + left / nCool) / 5) * 5;
+    function line(k, d){ return EX[k].n + " " + durTxt(d) + " | " + EX[k].cue; }
+    var L = [];
+    L.push("# Anti-lazy routine · " + E.map(function(e){ return EQ_LABEL[e]; }).join(" + ") + " · " + mins + " min");
+    L.push("# 1. Just start (too easy to skip)");
+    L.push("rest interval 0");
+    take(startPool, nStart).forEach(function(k){ L.push(line(k, startDur)); });
+    L.push("# 2. Wake up");
+    L.push("rest interval " + R + "s");
+    take(pool(base, "w"), nW).forEach(function(k){ L.push(line(k, W)); });
+    for (var b = 0, doneP = 0; b < K; b++){
+      var sz = Math.round((nP - doneP) / (K - b)), moves; doneP += sz;
+      if (mixed){
+        var a = Math.ceil(sz / 2);
+        moves = take(uniq(pool(nonFloor, "p").concat(pool(nonFloor, "w"))), a).concat(take(uniq(pool(["m"], "p").concat(pool(["m"], "w"))), sz - a));
+      } else moves = take(uniq(pool(E, "p").concat(pool(E, "w"))), sz);
+      L.push(K > 1 ? "# 3. Push · block " + (b + 1) + " of " + K : "# 3. Push (the hard part, then you are done)");
+      moves.forEach(function(k){ L.push(line(k, W)); });
+      if (b < K - 1) L.push("rest " + durTxt(BREAK) + " | water break, shake it out");
     }
     lastTag = null;
     var coolC = (hasMat ? POOL.m.c : POOL.s.c).slice();
-    var cool = take(rnd && nCool < coolC.length ? shuffle(coolC) : coolC, nCool);
-    function line(k, d){ return EX[k].n + " " + durTxt(d) + " | " + EX[k].cue; }
-    var L = [];
-    L.push("# Anti-lazy routine · " + E.map(function(e){ return EQ_LABEL[e]; }).join(" + ") + " · " + o.min + " min");
-    L.push("# 1. Just start (too easy to skip)");
-    L.push("rest interval 0");
-    start.forEach(function(k){ L.push(line(k, startDur)); });
-    L.push("# 2. Wake up");
-    L.push("rest interval " + R + "s");
-    wake.forEach(function(k){ L.push(line(k, W)); });
-    L.push("# 3. Push (the hard part, then you are done)");
-    push.forEach(function(k){ L.push(line(k, W)); });
     L.push("# 4. Cool down (finish feeling good)");
     L.push("rest interval 0");
-    cool.forEach(function(k){ L.push(line(k, coolDur)); });
+    take(rnd && nCool < coolC.length ? shuffle(coolC) : coolC, nCool).forEach(function(k){ L.push(line(k, coolDur)); });
     return L.join("\n");
   }
 
@@ -469,7 +499,7 @@ details summary{cursor:pointer;font-weight:650;font-size:15px}
       light:{skin:0xd6ccb9,skinD:0xb3a892,shorts:0x4b4f55,db:0x2f3338,mat:0x8fb0cf,floor:0xe7e4dc,work:0x1f8a5b,rest:0x2c6fd1,ready:0xc47d0e,done:0x6b7075},
       dark:{skin:0xe2dccd,skinD:0xbdb6a4,shorts:0x5d636b,db:0xa3a9b1,mat:0x3d4d5e,floor:0x262a2e,work:0x4cc38a,rest:0x6aa4ff,ready:0xf0b44c,done:0x9aa0a6}
     };
-    var canvas, stage, renderer, scene, cam, mats = {}, root, spine, chest, neck, head, sh = [], el = [], ha = [], hp = [], kn = [], an = [];
+    var canvas, stage, renderer, scene, cam, cam2, nxt = null, nxtKey = null, nxtLab = "", inset = {x:11,y:11,w:0,h:0}, shirtHex = 0, nextHex = 0, mats = {}, root, spine, chest, neck, head, sh = [], el = [], ha = [], hp = [], kn = [], an = [];
     var bone = {}, hands = [], dbs = [], matMesh, floorMesh;
     var cache = {}, cur = null, curKey = null, clock = 0, last = 0, playing = true, frozen = false, visible = true, kind = "ready";
     var view = VIEWS.f, orbit = {yaw:0,pit:0}, P = {}, v1, v2, v3, v4, v5, q1, UP, pE = [], pH = [], pK = [], pA = [];
@@ -582,12 +612,11 @@ details summary{cursor:pointer;font-weight:650;font-size:15px}
     function paint(){
       var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches, th = dark ? THEME.dark : THEME.light;
       mats.skin.color.setHex(th.skin); mats.skinD.color.setHex(th.skinD); mats.shorts.color.setHex(th.shorts); mats.db.color.setHex(th.db); mats.mat.color.setHex(th.mat);
-      mats.shirt.color.setHex(th[kind] || th.ready); floorMesh.material.color.setHex(th.floor);
+      shirtHex = th[kind] || th.ready; nextHex = th.rest; mats.shirt.color.setHex(shirtHex); floorMesh.material.color.setHex(th.floor);
     }
 
-    function draw(){
-      if (!cur) return;
-      var hop = evalPose(cur, clock), i, s, A, Lg, yaw = P.r[1] * D;
+    function pose(c, time){
+      var hop = evalPose(c, time), i, s, A, Lg, yaw = P.r[1] * D;
       root.position.set(P.p[0], P.p[1] + hop, P.p[2]);
       root.rotation.set(P.r[0] * D, P.r[1] * D, P.r[2] * D);
       spine.rotation.set(P.sp[0] * D, P.sp[1] * D, P.sp[2] * D);
@@ -595,15 +624,15 @@ details summary{cursor:pointer;font-weight:650;font-size:15px}
       neck.rotation.set(P.hd[0] * D, P.hd[1] * D, 0);
       for (i = 0; i < 2; i++){
         s = i ? -1 : 1;
-        if (!cur.armIK){ A = i ? P.ar : P.al; sh[i].rotation.set(-A[0] * D, s * A[2] * D, s * A[1] * D); el[i].rotation.x = -A[3] * D; }
-        if (cur.legFK){ Lg = i ? P.lr : P.ll; hp[i].rotation.set(-Lg[0] * D, 0, s * Lg[1] * D); kn[i].rotation.x = Lg[2] * D; an[i].rotation.x = P.fa[i] * D; }
+        if (!c.armIK){ A = i ? P.ar : P.al; sh[i].rotation.set(-A[0] * D, s * A[2] * D, s * A[1] * D); el[i].rotation.x = -A[3] * D; }
+        if (c.legFK){ Lg = i ? P.lr : P.ll; hp[i].rotation.set(-Lg[0] * D, 0, s * Lg[1] * D); kn[i].rotation.x = Lg[2] * D; an[i].rotation.x = P.fa[i] * D; }
       }
       root.updateMatrixWorld(true);
       for (i = 0; i < 2; i++){
         s = i ? -1 : 1;
         /* arm */
         sh[i].getWorldPosition(v3);
-        if (cur.armIK){
+        if (c.armIK){
           A = i ? P.hr : P.hl; v4.set(A[0], A[1] + hop, A[2]);
           chest.getWorldQuaternion(q1); v5.set(s * P.ep[0], P.ep[1], P.ep[2]).applyQuaternion(q1);
           ik(v3, v4, LEN.upper, LEN.fore, v5, pE[i], pH[i]);
@@ -613,7 +642,7 @@ details summary{cursor:pointer;font-weight:650;font-size:15px}
         /* leg */
         hp[i].getWorldPosition(v3);
         var fx, fy, fz, dx, dy, dz;
-        if (cur.legFK){
+        if (c.legFK){
           kn[i].getWorldPosition(pK[i]); an[i].getWorldPosition(pA[i]); an[i].getWorldQuaternion(q1);
           v4.set(0, 0, 1).applyQuaternion(q1); fx = v4.x; fy = v4.y; fz = v4.z; v4.set(0, -1, 0).applyQuaternion(q1); dx = v4.x; dy = v4.y; dz = v4.z;
         } else {
@@ -629,26 +658,42 @@ details summary{cursor:pointer;font-weight:650;font-size:15px}
         setBone(bone["ft" + i], v1, v2);
       }
       /* dumbbells */
-      if (cur.db){
-        var ax = cur.db.axis;
+      if (c.db){
+        var ax = c.db.axis;
         if (ax === "x") v1.set(Math.cos(yaw), 0, -Math.sin(yaw)); else if (ax === "y") v1.set(0, 1, 0); else v1.set(Math.sin(yaw), 0, Math.cos(yaw));
         for (i = 0; i < 2; i++){
-          dbs[i].visible = !(cur.db.one && i);
-          if (cur.db.one) dbs[i].position.addVectors(hands[0].position, hands[1].position).multiplyScalar(.5); else dbs[i].position.copy(hands[i].position);
+          dbs[i].visible = !(c.db.one && i);
+          if (c.db.one) dbs[i].position.addVectors(hands[0].position, hands[1].position).multiplyScalar(.5); else dbs[i].position.copy(hands[i].position);
           dbs[i].quaternion.setFromUnitVectors(UP, v1);
         }
       } else { dbs[0].visible = dbs[1].visible = false; }
-      matMesh.visible = cur.floor;
-      /* camera */
-      var cy = (view.yaw + orbit.yaw) * D, cpit = Math.max(-5, Math.min(70, view.pit + orbit.pit)) * D;
-      cam.position.set(Math.sin(cy) * Math.cos(cpit) * view.dist, view.ty + Math.sin(cpit) * view.dist, Math.cos(cy) * Math.cos(cpit) * view.dist);
-      v1.set(0, view.ty, 0); cam.lookAt(v1);
-      renderer.render(scene, cam);
+      matMesh.visible = c.floor;
+    }
+    function aim(camera, vw, useOrbit){
+      var cy = (vw.yaw + (useOrbit ? orbit.yaw : 0)) * D, cpit = Math.max(-5, Math.min(70, vw.pit + (useOrbit ? orbit.pit : 0))) * D;
+      camera.position.set(Math.sin(cy) * Math.cos(cpit) * vw.dist, vw.ty + Math.sin(cpit) * vw.dist, Math.cos(cy) * Math.cos(cpit) * vw.dist);
+      v1.set(0, vw.ty, 0); camera.lookAt(v1);
+    }
+    function draw(){
+      if (!cur) return;
+      renderer.setScissorTest(false); renderer.setViewport(0, 0, stage.clientWidth, stage.clientHeight);
+      mats.shirt.color.setHex(shirtHex);
+      pose(cur, clock); aim(cam, view, true); renderer.render(scene, cam);
+      if (nxt && inset.w > 0){
+        /* picture-in-picture: the next move, drawn into the bottom-left corner */
+        renderer.setScissorTest(true); renderer.setScissor(inset.x, inset.y, inset.w, inset.h); renderer.setViewport(inset.x, inset.y, inset.w, inset.h);
+        mats.shirt.color.setHex(nextHex);
+        pose(nxt, clock); aim(cam2, nxt.view, false); renderer.render(scene, cam2);
+        renderer.setScissorTest(false);
+      }
     }
     function size(){
       var w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
       renderer.setSize(w, h, false); cam.aspect = w / h;
       cam.fov = w / h < 1.15 ? 38 : 32; cam.updateProjectionMatrix();
+      var iw = Math.round(Math.max(100, Math.min(184, w * .34))), ih = Math.round(iw * .86);
+      inset.w = iw - 2; inset.h = ih - 2; cam2.aspect = inset.w / inset.h; cam2.updateProjectionMatrix();
+      $("insetbg").style.width = $("inset").style.width = iw + "px"; $("insetbg").style.height = $("inset").style.height = ih + "px";
     }
     function frame(now){
       requestAnimationFrame(frame);
@@ -665,7 +710,7 @@ details summary{cursor:pointer;font-weight:650;font-size:15px}
         renderer = new T.WebGLRenderer({canvas:canvas,antialias:true,alpha:true});
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
-        scene = new T.Scene(); cam = new T.PerspectiveCamera(32, 1.5, .1, 40);
+        scene = new T.Scene(); cam = new T.PerspectiveCamera(32, 1.5, .1, 40); cam2 = new T.PerspectiveCamera(36, 1.2, .1, 40);
         v1 = new T.Vector3(); v2 = new T.Vector3(); v3 = new T.Vector3(); v4 = new T.Vector3(); v5 = new T.Vector3(); q1 = new T.Quaternion(); UP = new T.Vector3(0, 1, 0);
         build(); paint(); size();
       } catch (e){ fail(); return; }
@@ -694,6 +739,13 @@ details summary{cursor:pointer;font-weight:650;font-size:15px}
       curKey = key; cur = compile(key); clock = 0; view = cur.view; orbit.yaw = orbit.pit = 0;
       if (!playing || frozen) { clock = cur.keys.length > 1 ? cur.keys[1].t0 + cur.keys[1].t : 0; draw(); }
     };
+    api.showNext = function(key, name){
+      var k = api.ok && key && EX[key] ? key : null, lab = k ? "NEXT · " + String(name || EX[k].n).toUpperCase() : "";
+      if (k === nxtKey && lab === nxtLab) return;
+      nxtKey = k; nxtLab = lab; nxt = k ? compile(k) : null;
+      $("insetbg").hidden = $("inset").hidden = !nxt; $("insettag").textContent = lab;
+      if (api.ok && (!playing || frozen)) draw();
+    };
     api.setKind = function(k){ if (k === kind) return; kind = k; if (api.ok){ paint(); if (!playing || frozen) draw(); } };
     api.setPlaying = function(on){ playing = on; var b = $("demoplay"); b.textContent = on ? "❚❚" : "▶"; b.setAttribute("aria-label", on ? "Pause demo" : "Play demo"); };
     api.toggle = function(){ api.setPlaying(!playing); };
@@ -708,7 +760,7 @@ details summary{cursor:pointer;font-weight:650;font-size:15px}
   /* =====================================================================
      TIMER
      ===================================================================== */
-  function fmt(s){ s = Math.max(0, Math.round(s)); var m = Math.floor(s / 60), r = s % 60; return m + ":" + (r < 10 ? "0" : "") + r; }
+  function fmt(s){ s = Math.max(0, Math.round(s)); var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), r = s % 60; return (h ? h + ":" + (m < 10 ? "0" : "") : "") + m + ":" + (r < 10 ? "0" : "") + r; }
   var steps = [], rowEls = [], idx = 0, remain = 0, running = false, endAt = 0, tid = null, lastBeep = null, finished = false, total = 0, nRounds = 1;
   var ctx = null, wakeLock = null;
 
@@ -734,30 +786,49 @@ details summary{cursor:pointer;font-weight:650;font-size:15px}
     for (i = 0; i < idx; i++) done += steps[i].dur;
     return finished ? total : done + (steps[idx] ? steps[idx].dur - remain / 1000 : 0);
   }
-  function nextWork(from){ for (var i = from; i < steps.length; i++){ if (steps[i].kind === "work") return steps[i]; } return null; }
+  function nextWorkIdx(from){ for (var i = from; i < steps.length; i++){ if (steps[i].kind === "work") return i; } return -1; }
+  function nextWork(from){ var i = nextWorkIdx(from); return i < 0 ? null : steps[i]; }
 
   var LABEL = {ready:"GET READY",work:"WORK",rest:"REST",done:"DONE"};
   function showDemo(){
     var s = steps[idx], tag = $("demotag");
-    if (!steps.length || finished || !s){ Demo.show("idle"); Demo.setKind(finished ? "done" : "ready"); tag.textContent = finished ? "DONE" : "3D DEMO"; return; }
-    var w = s.kind === "work" ? s : nextWork(idx + 1);
+    if (!steps.length || finished || !s){ Demo.show("idle"); Demo.showNext(null); Demo.setKind(finished ? "done" : "ready"); tag.textContent = finished ? "DONE" : "3D DEMO"; return; }
+    var w = s.kind === "work" ? s : nextWork(idx + 1), nw = s.kind === "work" ? nextWork(idx + 1) : null;
     Demo.setKind(s.kind);
+    Demo.showNext(nw && nw.demo ? nw.demo : null, nw ? nw.name : "");
     if (!w){ Demo.show("idle"); tag.textContent = "REST"; return; }
     Demo.show(w.demo);
-    tag.textContent = (s.kind === "work" ? "DEMO · " : "UP NEXT · ") + w.name.toUpperCase() + (w.demo ? "" : " (no 3D demo)");
+    tag.textContent = (s.kind === "work" ? "NOW · " : "UP NEXT · ") + w.name.toUpperCase() + (w.demo ? "" : " (no 3D demo)");
+  }
+  function showUpNext(){
+    var box = $("upnext"), s = steps[idx];
+    if (!steps.length || finished || !s){ box.hidden = true; return -1; }
+    box.hidden = false;
+    var ni = nextWorkIdx(idx + 1), nw = ni >= 0 ? steps[ni] : null, gap = 0, j;
+    if (!nw){
+      $("un-l").textContent = s.kind === "work" ? "LAST MOVE" : "ALMOST DONE";
+      $("un-sec").textContent = ""; $("un-name").textContent = "Then you are done"; $("un-dur").textContent = ""; $("un-note").textContent = "";
+      box.classList.remove("soon"); return -1;
+    }
+    for (j = idx + 1; j < ni; j++) gap += steps[j].dur;
+    $("un-l").textContent = s.kind === "work" ? (gap ? "UP NEXT · after " + fmt(gap) + " rest" : "UP NEXT · no rest, go straight in") : "UP NEXT · get in position";
+    $("un-sec").textContent = nw.sec && nw.sec !== s.sec ? "New section · " + nw.sec : "";
+    $("un-name").textContent = nw.name; $("un-dur").textContent = fmt(nw.dur); $("un-note").textContent = nw.note || "";
+    box.classList.toggle("soon", running && remain <= 10000 && s.dur >= 15);
+    return ni;
   }
   function render(){
     var s = steps[idx], t = $("timer");
     if (!steps.length){
       t.dataset.kind = "ready"; $("state").textContent = "READY"; $("time").textContent = "0:00"; $("sec").textContent = "";
       $("ename").textContent = "Generate a routine or type one"; $("enote").textContent = "";
-      $("stepinfo").textContent = "Step 0 / 0"; $("elapsed").textContent = "0:00 / 0:00"; $("next").textContent = "";
+      $("stepinfo").textContent = "Step 0 / 0"; $("elapsed").textContent = "0:00 / 0:00";
       $("pbar").style.width = "0"; $("obar").style.width = "0"; $("go").textContent = "Start";
-      showDemo(); return;
+      showUpNext(); showDemo(); return;
     }
     if (finished){
       t.dataset.kind = "done"; $("state").textContent = LABEL.done; $("time").textContent = fmt(total); $("sec").textContent = "";
-      $("ename").textContent = "Workout complete"; $("enote").textContent = "You showed up. That was the hard part."; $("next").textContent = "";
+      $("ename").textContent = "Workout complete"; $("enote").textContent = "You showed up. That was the hard part.";
       $("pbar").style.width = "100%"; $("obar").style.width = "100%";
       $("stepinfo").textContent = "Step " + steps.length + " / " + steps.length; $("elapsed").textContent = fmt(total) + " / " + fmt(total);
       $("go").textContent = "Again";
@@ -772,13 +843,11 @@ details summary{cursor:pointer;font-weight:650;font-size:15px}
       $("obar").style.width = (100 * el / total) + "%";
       $("stepinfo").textContent = "Step " + (idx + 1) + " / " + steps.length;
       $("elapsed").textContent = fmt(el) + " / " + fmt(total);
-      var nx = steps[idx + 1];
-      $("next").innerHTML = nx ? "Next: <b></b> · " + fmt(nx.dur) : "Last step";
-      if (nx) $("next").querySelector("b").textContent = nx.name;
       $("go").textContent = running ? "Pause" : (el > 0.5 ? "Resume" : "Start");
     }
+    var ni = showUpNext();
     for (var i = 0; i < rowEls.length; i++){
-      rowEls[i].className = "row" + (i === idx && !finished ? " cur" : "") + (i < idx || finished ? " past" : "");
+      rowEls[i].className = "row" + (i === idx && !finished ? " cur" : "") + (i < idx || finished ? " past" : "") + (i === ni ? " nxt" : "");
     }
     showDemo();
   }
@@ -856,13 +925,26 @@ details summary{cursor:pointer;font-weight:650;font-size:15px}
   function setText(t){ $("src").value = t; refresh(); save(TEXT_KEY, t); }
 
   var opts = {eq:["s"],min:10,eff:"med"};
-  try { var so = JSON.parse(load(OPT_KEY) || "null"); if (so && so.eq && so.eq.length && EFF[so.eff] && so.min) opts = {eq:so.eq.filter(function(e){ return POOL[e]; }),min:+so.min,eff:so.eff}; if (!opts.eq.length) opts.eq = ["s"]; } catch (e){}
+  try { var so = JSON.parse(load(OPT_KEY) || "null"); if (so && so.eq && so.eq.length && EFF[so.eff] && so.min) opts = {eq:so.eq.filter(function(e){ return POOL[e]; }),min:Math.max(5, Math.min(180, Math.round(+so.min) || 10)),eff:so.eff}; if (!opts.eq.length) opts.eq = ["s"]; } catch (e){}
   function syncChips(){
     var i, b;
-    b = $("eq").children; for (i = 0; i < b.length; i++) b[i].setAttribute("aria-pressed", opts.eq.indexOf(b[i].dataset.v) >= 0 ? "true" : "false");
-    b = $("len").children; for (i = 0; i < b.length; i++) b[i].setAttribute("aria-pressed", +b[i].dataset.v === opts.min ? "true" : "false");
-    b = $("eff").children; for (i = 0; i < b.length; i++) b[i].setAttribute("aria-pressed", b[i].dataset.v === opts.eff ? "true" : "false");
+    b = $("eq").querySelectorAll("button"); for (i = 0; i < b.length; i++) b[i].setAttribute("aria-pressed", opts.eq.indexOf(b[i].dataset.v) >= 0 ? "true" : "false");
+    syncLen();
+    b = $("eff").querySelectorAll("button"); for (i = 0; i < b.length; i++) b[i].setAttribute("aria-pressed", b[i].dataset.v === opts.eff ? "true" : "false");
+    var preset = PRESETS.indexOf(opts.min) >= 0;
+    $("lenc").value = preset ? "" : opts.min; $("lenc").classList.toggle("on", !preset);
   }
+  var PRESETS = [5,10,15,20,30,60];
+  function syncLen(){ var b = $("len").querySelectorAll("button"), i; for (i = 0; i < b.length; i++) b[i].setAttribute("aria-pressed", +b[i].dataset.v === opts.min ? "true" : "false"); }
+  $("lenc").addEventListener("input", function(){
+    var v = Math.round(+this.value);
+    if (this.value !== "" && v >= 5 && v <= 180){ opts.min = v; syncLen(); this.classList.add("on"); save(OPT_KEY, JSON.stringify(opts)); }
+  });
+  $("lenc").addEventListener("change", function(){
+    if (this.value === ""){ syncChips(); return; }
+    opts.min = Math.max(5, Math.min(180, Math.round(+this.value) || 5)); save(OPT_KEY, JSON.stringify(opts)); syncChips();
+  });
+  $("lenc").addEventListener("keydown", function(e){ if (e.key === "Enter"){ this.blur(); $("gengo").click(); } });
   function chipClick(boxId, fn){
     $(boxId).addEventListener("click", function(e){
       var b = e.target.closest ? e.target.closest("button") : null; if (!b) return;
