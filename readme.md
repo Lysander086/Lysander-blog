@@ -1,22 +1,22 @@
-## 随時更新中
-### 読み方、シェア、いいね方法
-- **2種類の読み方**（Markdown形式、Issue形式）
-  - **おすすめ**: Issueで記事を開いて読むと、各記事の右上に「いいね」ボタンがあります。
-- GitHubで**Octreeプラグイン**を使うと、ディレクトリ機能が利用可能です。
-- また、目次からもアクセス可能です。
+## Updated regularly
+### How to read, share and like
+- **Two ways to read** (Markdown format and Issue format)
+  - **Recommended**: Open an article as an Issue to read it. Each article has a "Like" button in its upper-right corner.
+- On GitHub, the **Octotree extension** adds a directory tree view.
+- You can also reach articles from the table of contents.
 
-## 📄 ライセンス / License
+## 📄 License
 
-このリポジトリはデュアルライセンス構造を採用しています。
+This repository uses a dual-license structure.
 
-### コード・技術文書 / Code & Technical Documentation
-- **ライセンス**: [MIT License](LICENSE)
-- **対象**: プログラムコード、設定ファイル、技術ドキュメント
-- **利用**: 商用利用を含む自由な利用が可能
+### Code & Technical Documentation
+- **License**: [MIT License](LICENSE)
+- **Covers**: Program code, configuration files and technical documentation
+- **Use**: Free to use, including for commercial purposes
 
-### 創作コンテンツ / Creative Content
-- **ライセンス**: [All Rights Reserved](HipHop-Distribution/LICENSE)
-- **対象**: 歌詞、詩、創作的な文章コンテンツ
-- **利用**: 著作権者の明示的な許可が必要
+### Creative Content
+- **License**: [All Rights Reserved](HipHop-Distribution/LICENSE)
+- **Covers**: Lyrics, poems and other creative writing
+- **Use**: Requires explicit permission from the copyright holder
 
-詳細は各ライセンスファイルをご確認ください。
+See each license file for details.
