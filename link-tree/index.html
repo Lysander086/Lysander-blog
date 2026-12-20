@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Lysander's Links</title>
 
-  <meta name="last-modified" content="2026-12-19T12:57:27+0900">
+  <meta name="last-modified" content="2026-12-20T18:30:00+0900">
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e6f3ee">
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0c1820">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -29,7 +29,7 @@
   <meta name="application-name" content="Lysander's Links">
 
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
-  <link rel="stylesheet" href="./styles.css?v=2026-12-19T12:57:27+0900" />
+  <link rel="stylesheet" href="./styles.css?v=2026-12-20T18:30:00+0900" />
   
 </head>
 <body>
@@ -48,11 +48,31 @@
     <nav class="links" aria-label="Primary links">
       
         
-        <a href="https://www.youtube.com/@Lysander086" target="_blank" class="card link-button" alt="Lysander on YouTube" title="Lysander on YouTube">
-          
-          <span class="link-icon" aria-hidden="true"><i class="fa-brands fa-youtube"></i></span>
-          <span class="link-text">YouTube</span>
-        </a>
+        <div class="link-group">
+          <button type="button" class="card link-button link-group-toggle" aria-expanded="false" aria-controls="youtube-channels" title="Lysander's YouTube channels">
+            <span class="link-icon" aria-hidden="true"><i class="fa-brands fa-youtube"></i></span>
+            <span class="link-text">YouTube</span>
+            <span class="link-avatars" aria-hidden="true">
+              <img src="./avatars/youtube-hibeatworkout.jpg" alt="" class="link-avatar" width="28" height="28" />
+              <img src="./avatars/youtube-lysander086.jpg" alt="" class="link-avatar" width="28" height="28" />
+            </span>
+            <span class="link-chevron" aria-hidden="true"><i class="fa-solid fa-chevron-down"></i></span>
+          </button>
+          <div class="link-sub" id="youtube-channels">
+            <div class="link-sub-inner">
+              <a href="https://www.youtube.com/@hibeatworkout" target="_blank" class="card link-button link-sub-item" title="HiBeat Workout on YouTube">
+                <img src="./avatars/youtube-hibeatworkout.jpg" alt="" class="link-avatar link-avatar-lg" width="32" height="32" />
+                <span class="link-text">HiBeat Workout</span>
+                <span class="link-button-text">@hibeatworkout</span>
+              </a>
+              <a href="https://www.youtube.com/@Lysander086" target="_blank" class="card link-button link-sub-item" title="Lysander on YouTube">
+                <img src="./avatars/youtube-lysander086.jpg" alt="" class="link-avatar link-avatar-lg" width="32" height="32" />
+                <span class="link-text">Lysander</span>
+                <span class="link-button-text">@Lysander086</span>
+              </a>
+            </div>
+          </div>
+        </div>
       
         
         <a href="https://x.com/lysander086" target="_blank" class="card link-button" alt="Lysander on X" title="Lysander on X">
@@ -136,7 +156,7 @@
   </main>
 
   
-  <script src="./scripts.js?v=2026-12-19T12:57:27+0900"></script>
+  <script src="./scripts.js?v=2026-12-20T18:30:00+0900"></script>
   
 </body>
 </html>
