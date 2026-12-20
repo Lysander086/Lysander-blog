@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Lysander's Links</title>
 
-  <meta name="last-modified" content="2026-12-20T18:30:00+0900">
+  <meta name="last-modified" content="2026-12-20T18:40:00+0900">
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e6f3ee">
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0c1820">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -29,7 +29,7 @@
   <meta name="application-name" content="Lysander's Links">
 
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
-  <link rel="stylesheet" href="./styles.css?v=2026-12-20T18:30:00+0900" />
+  <link rel="stylesheet" href="./styles.css?v=2026-12-20T18:40:00+0900" />
   
 </head>
 <body>
@@ -39,10 +39,14 @@
   <div class="bg-shape bg-shape-3" aria-hidden="true"></div>
 
   <main class="container">
+    <div class="language-switcher" role="group" aria-label="Language">
+      <button type="button" class="language-option" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" class="language-option" data-lang="zh" lang="zh-Hans" aria-pressed="false">中文</button>
+    </div>
     <section class="card profile-card">
       <img src="https://github.com/Lysander086.png" alt="Profile Picture" class="profile-pic" />
       <h1 class="name">@lysander086</h1>
-      <p class="description">Software engineer. Build for the decade &amp; make miracles happen.<br>Founder of <a href="https://liryz.com" target="_blank">liryz.com</a></p>
+      <p class="description" data-i18n-html="bio">Software engineer. Build for the decade &amp; make miracles happen.<br>Founder of <a href="https://liryz.com" target="_blank">liryz.com</a></p>
     </section>
 
     <nav class="links" aria-label="Primary links">
@@ -103,11 +107,57 @@
         </a>
       
         
-        <a href="https://www.linkedin.com/in/lysander-j-b72096111/" target="_blank" class="card link-button" alt="Lysander on LinkedIn" title="Lysander on LinkedIn">
-          
-          <span class="link-icon" aria-hidden="true"><i class="fa-brands fa-linkedin"></i></span>
-          <span class="link-text">LinkedIn</span>
-        </a>
+        <div class="link-group">
+          <button type="button" class="card link-button link-group-toggle" aria-expanded="false" aria-controls="linkedin-pages" title="Lysander on LinkedIn">
+            <span class="link-icon" aria-hidden="true"><i class="fa-brands fa-linkedin"></i></span>
+            <span class="link-text">LinkedIn</span>
+            <span class="link-avatars" aria-hidden="true">
+              <img src="https://github.com/Lysander086.png" alt="" class="link-avatar" width="28" height="28" />
+              <span class="link-avatar link-avatar-icon"><i class="fa-solid fa-building"></i></span>
+            </span>
+            <span class="link-chevron" aria-hidden="true"><i class="fa-solid fa-chevron-down"></i></span>
+          </button>
+          <div class="link-sub" id="linkedin-pages">
+            <div class="link-sub-inner">
+              <a href="https://www.linkedin.com/in/lysander-j-b72096111/" target="_blank" class="card link-button link-sub-item" title="Lysander on LinkedIn">
+                <img src="https://github.com/Lysander086.png" alt="" class="link-avatar link-avatar-lg" width="32" height="32" />
+                <span class="link-text">Lysander</span>
+                <span class="link-button-text" data-i18n="linkedinProfile">Profile</span>
+              </a>
+              <a href="https://www.linkedin.com/company/109283120/" target="_blank" class="card link-button link-sub-item" title="Liryz on LinkedIn">
+                <span class="link-avatar link-avatar-lg link-avatar-icon" aria-hidden="true"><i class="fa-solid fa-building"></i></span>
+                <span class="link-text">Liryz</span>
+                <span class="link-button-text" data-i18n="linkedinCompany">Company page</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="link-group">
+          <button type="button" class="card link-button link-group-toggle" aria-expanded="false" aria-controls="tip-options" title="Tip Lysander">
+            <span class="link-icon link-icon-emoji" aria-hidden="true">❤️</span>
+            <span class="link-text" data-i18n="tip">Tip</span>
+            <span class="link-avatars" aria-hidden="true">
+              <span class="link-avatar link-avatar-icon"><i class="fa-solid fa-mug-hot"></i></span>
+              <span class="link-avatar link-avatar-icon"><i class="fa-solid fa-dollar-sign"></i></span>
+            </span>
+            <span class="link-chevron" aria-hidden="true"><i class="fa-solid fa-chevron-down"></i></span>
+          </button>
+          <div class="link-sub" id="tip-options">
+            <div class="link-sub-inner">
+              <a href="https://buymeacoffee.com/liryz" target="_blank" class="card link-button link-sub-item" title="Buy Me a Coffee">
+                <span class="link-avatar link-avatar-lg link-avatar-icon" aria-hidden="true"><i class="fa-solid fa-mug-hot"></i></span>
+                <span class="link-text">Buy Me a Coffee</span>
+                <span class="link-button-text">@liryz</span>
+              </a>
+              <a href="https://streamelements.com/lysander086/tip" target="_blank" class="card link-button link-sub-item" title="Stream tip on StreamElements">
+                <span class="link-avatar link-avatar-lg link-avatar-icon" aria-hidden="true"><i class="fa-solid fa-dollar-sign"></i></span>
+                <span class="link-text" data-i18n="streamTip">Stream tip</span>
+                <span class="link-button-text">StreamElements</span>
+              </a>
+            </div>
+          </div>
+        </div>
       
     </nav>
 
@@ -148,15 +198,14 @@
     </div>
 
     <footer class="footer">
-      Follow along on YouTube, X, Twitch, Instagram, GitHub or LinkedIn.
+      <span data-i18n="footer">Follow along on YouTube, X, Twitch, Instagram, GitHub or LinkedIn.</span>
 
-      <div class="copyright">© 2026 Lysander. Powered by <a href="https://github.com/ZhgChgLi/linkyee" target="_blank">linkyee</a>
-</div>
+      <div class="copyright">© 2026 Lysander</div>
     </footer>
   </main>
 
   
-  <script src="./scripts.js?v=2026-12-20T18:30:00+0900"></script>
+  <script src="./scripts.js?v=2026-12-20T18:40:00+0900"></script>
   
 </body>
 </html>

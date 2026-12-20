@@ -343,3 +343,51 @@ a { color: inherit; text-decoration: none; }
   }
   .link-group:hover .link-chevron { transform: rotate(180deg); }
 }
+
+/* Icon-only avatar (used where a destination has no picture) and emoji icon */
+.link-avatar-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--fg);
+}
+.link-avatar-icon i { font-size: 12px; }
+.link-avatar-lg.link-avatar-icon i { font-size: 13px; }
+.link-icon-emoji { font-size: 15px; line-height: 1; }
+
+/* Language switcher — pill at the top right, inside the body's top padding */
+.language-switcher {
+  position: absolute;
+  top: -39px;
+  right: 0;
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--language-switcher-bg);
+  border: 1px solid var(--language-switcher-border);
+  box-shadow: var(--language-switcher-shadow);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+}
+.language-option {
+  -webkit-appearance: none;
+          appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--language-switcher-fg);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.language-option:hover { background: var(--language-switcher-hover); }
+.language-option:focus-visible { outline: 2px solid var(--language-switcher-focus); outline-offset: 2px; }
+.language-option[aria-pressed="true"] {
+  background: var(--language-switcher-active-bg);
+  color: var(--language-switcher-active-fg);
+}
