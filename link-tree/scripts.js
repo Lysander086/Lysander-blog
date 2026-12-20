@@ -29,7 +29,7 @@ document.querySelectorAll('.link-group').forEach(function (group) {
 (function () {
   var translations = {
     zh: {
-      bio: '软件工程师。为下一个十年而构建，让奇迹发生。<br><a href="https://liryz.com" target="_blank">liryz.com</a> 创始人',
+      bio: '光明天下，一生悬命。<br>为下一个十年而构建，让奇迹发生。<br><a href="https://liryz.com" target="_blank">liryz.com</a> 创始人',
       linkedinProfile: '个人主页',
       linkedinCompany: '公司主页',
       tip: '打赏',
